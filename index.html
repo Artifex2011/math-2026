@@ -32,7 +32,7 @@
   <h1>🔥 数学チャレンジ 2026問解くまで眠れません 🔥</h1>
 
   <div id="scr-login">
-    <p style="font-size:14px;color:#666">ニックネームと合言葉を入力して参加</p>
+    <p style="font-size:14px;color:#666">ニックネームと合言葉を入力して参加 [v3]</p>
     <input id="in-name" placeholder="ニックネーム" maxlength="15">
     <input id="in-pass" type="password" placeholder="合言葉">
     <button class="b-login" id="btn-in">入室する</button>
@@ -40,10 +40,10 @@
   </div>
 
   <div id="scr-wait" style="display:none">
-    <div class="badge"><span class="u-name"></span> さん</div>
+    <div class="badge"><span class="u-name"></span> さん [v3]</div>
     <div class="online"><div>🟢 現在待機中（<span class="o-num">1</span>人）</div><div class="o-list"></div></div>
     <p style="color:#666">⏳ 開始まであと…</p>
-    <div id="timer">読み込み中...</div>
+    <div id="timer">0日 00時間 00分 00秒</div>
     <p style="font-size:12px;color:#888">12月31日 13:11 開始 〜 1月1日 0:00 終了</p>
   </div>
 
@@ -66,12 +66,7 @@
   </div>
 </div>
 
-<script type="module">
-const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
-const { initializeApp } = await import(base + "firebase-app.js");
-const { getFirestore, doc, onSnapshot, setDoc, updateDoc, increment } = await import(base + "firebase-firestore.js");
-
-
+<script>
 const PASS = "kotoshihariajyuuhuetane";
 const T_START = new Date("2026-12-31T13:11:00+09:00").getTime();
 const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
@@ -81,16 +76,7 @@ const $ = (id) => document.getElementById(id);
 let me = localStorage.getItem("m26_name") || "";
 let data = { calc: 0, func: 0, geom: 0, users: {}, online: {} };
 let ended = false;
-
-const app = initializeApp({
-  apiKey: "AIzaSyD8hF_mLbDy" + "qkzPf5CFnIWQsAOv4t06jo0",
-  authDomain: "math-challenge-2026-1157e" + ".firebaseapp.com",
-  projectId: "math-challenge-2026-1157e",
-  storageBucket: "math-challenge-2026-1157e.firebasestorage.app",
-  messagingSenderId: "482091822630",
-  appId: "1:482091822630:web:2e67996801f7979c44c0e7"
-});
-const ref = doc(getFirestore(app), "challenge", "math2026_v2");
+let fbDb = null, fbRef = null, fbMod = null;
 
 function fmt(ms) {
   if (ms < 0) ms = 0;
@@ -101,49 +87,74 @@ function fmt(ms) {
   return d + "日 " + h + "時間 " + m + "分 " + s + "秒";
 }
 
-function loop() {
-  if (me) {
-    const now = Date.now();
-    if (now < T_START) {
-      $("scr-wait").style.display = "block";
-      $("scr-main").style.display = "none";
-      $("timer").textContent = fmt(T_START - now);
-    } else if (now < T_END) {
-      $("scr-wait").style.display = "none";
-      $("scr-main").style.display = "block";
-      $("end-bar").textContent = "終了まであと: " + fmt(T_END - now);
-    } else {
-      ended = true;
-      $("scr-wait").style.display = "none";
-      $("scr-main").style.display = "block";
-      $("end-bar").textContent = "🎍 終了しました！ 🎍";
-      document.querySelectorAll(".act").forEach(b => b.disabled = true);
-      render();
-    }
-    renderOnline();
+function tick() {
+  if (!me) return;
+  const now = Date.now();
+  if (now < T_START) {
+    $("scr-wait").style.display = "block";
+    $("scr-main").style.display = "none";
+    $("timer").textContent = fmt(T_START - now);
+  } else if (now < T_END) {
+    $("scr-wait").style.display = "none";
+    $("scr-main").style.display = "block";
+    $("end-bar").textContent = "終了まであと: " + fmt(T_END - now);
+  } else {
+    ended = true;
+    $("scr-wait").style.display = "none";
+    $("scr-main").style.display = "block";
+    $("end-bar").textContent = "🎍 終了しました！ 🎍";
+    document.querySelectorAll(".act").forEach(b => b.disabled = true);
+    render();
   }
-  requestAnimationFrame(loop);
+  renderOnline();
 }
-requestAnimationFrame(loop);
+
+setInterval(tick, 500);
+window.addEventListener("focus", tick);
+window.addEventListener("pageshow", tick);
+document.addEventListener("visibilitychange", tick);
+
+async function initFirebase() {
+  try {
+    const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+    const appMod = await import(base + "firebase-app.js");
+    fbMod = await import(base + "firebase-firestore.js");
+    const app = appMod.initializeApp({
+      apiKey: "AIzaSyD8hF_mLbDy" + "qkzPf5CFnIWQsAOv4t06jo0",
+      authDomain: "math-challenge-2026-1157e" + ".firebaseapp.com",
+      projectId: "math-challenge-2026-1157e",
+      storageBucket: "math-challenge-2026-1157e.firebasestorage.app",
+      messagingSenderId: "482091822630",
+      appId: "1:482091822630:web:2e67996801f7979c44c0e7"
+    });
+    fbDb = fbMod.getFirestore(app);
+    fbRef = fbMod.doc(fbDb, "challenge", "math2026_v2");
+    fbMod.onSnapshot(fbRef, (snap) => {
+      if (snap.exists()) {
+        data = snap.data();
+        render();
+        renderOnline();
+      } else {
+        fbMod.setDoc(fbRef, { calc: 0, func: 0, geom: 0, users: {}, online: { [me]: Date.now() } });
+      }
+    });
+    ping();
+    setInterval(ping, 15000);
+  } catch (e) {
+    console.error("FB Error:", e);
+  }
+}
 
 function ping() {
-  if (!me) return;
-  updateDoc(ref, { ["online." + me]: Date.now() }).catch(() => {});
+  if (!me || !fbRef || !fbMod) return;
+  fbMod.updateDoc(fbRef, { ["online." + me]: Date.now() }).catch(() => {});
 }
 
 function start() {
   document.querySelectorAll(".u-name").forEach(e => e.textContent = me);
   $("scr-login").style.display = "none";
-  ping();
-  setInterval(ping, 15000);
-  onSnapshot(ref, (snap) => {
-    if (snap.exists()) {
-      data = snap.data();
-      render();
-    } else {
-      setDoc(ref, { calc: 0, func: 0, geom: 0, users: {}, online: { [me]: Date.now() } });
-    }
-  });
+  tick();
+  initFirebase();
 }
 
 $("btn-in").onclick = () => {
@@ -160,12 +171,12 @@ $("btn-in").onclick = () => {
 if (localStorage.getItem("m26_ok") === PASS && me) start();
 
 window.add = (cat, v) => {
-  if (ended) return;
+  if (ended || !fbRef || !fbMod) return;
   if (v < 0 && (data[cat] || 0) <= 0) return;
   if (v < 0 && !confirm("1つ戻しますか？")) return;
-  updateDoc(ref, {
-    [cat]: increment(v),
-    ["users." + me]: increment(v),
+  fbMod.updateDoc(fbRef, {
+    [cat]: fbMod.increment(v),
+    ["users." + me]: fbMod.increment(v),
     ["online." + me]: Date.now()
   });
 };
