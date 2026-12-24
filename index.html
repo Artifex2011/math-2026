@@ -67,8 +67,10 @@
 </div>
 
 <script type="module">
-import { initializeApp } from "https://gstatic.com";
-import { getFirestore, doc, onSnapshot, setDoc, updateDoc, increment } from "https://gstatic.com";
+const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+const { initializeApp } = await import(base + "firebase-app.js");
+const { getFirestore, doc, onSnapshot, setDoc, updateDoc, increment } = await import(base + "firebase-firestore.js");
+
 
 const PASS = "kotoshihariajyuuhuetane";
 const T_START = new Date("2026-12-31T13:11:00+09:00").getTime();
@@ -82,7 +84,7 @@ let ended = false;
 
 const app = initializeApp({
   apiKey: "AIzaSyD8hF_mLbDy" + "qkzPf5CFnIWQsAOv4t06jo0",
-  authDomain: "https://firebaseapp.com",
+  authDomain: "math-challenge-2026-1157e" + ".firebaseapp.com",
   projectId: "math-challenge-2026-1157e",
   storageBucket: "math-challenge-2026-1157e.firebasestorage.app",
   messagingSenderId: "482091822630",
