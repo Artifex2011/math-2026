@@ -365,7 +365,7 @@ $("status").textContent = "達成率: " + pct + "% (" + solved + " / " + TOTAL +
     l.appendChild(makeAvatar(k, isMe ? (myAvatar || st.avatars[k]) : st.avatars[k], ""));
     const nm = document.createElement("span");
     nm.textContent = isMe ? k + " (あなた)" : k;
-    l.appendChild(nm);
+       l.appendChild(nm);
     const sc = document.createElement("span");
     sc.className = "rank-score";
     sc.textContent = st.users[k] + " 問";
@@ -374,6 +374,21 @@ $("status").textContent = "達成率: " + pct + "% (" + solved + " / " + TOTAL +
     list.appendChild(li);
   });
 }
+
+window.addEventListener("focus", () => {
+  if (myName) {
+    if (tmr) clearInterval(tmr);
+    tmr = setInterval(tick, 1000);
+    tick();
+  }
+});
+window.addEventListener("pageshow", () => {
+  if (myName) {
+    if (tmr) clearInterval(tmr);
+    tmr = setInterval(tick, 1000);
+    tick();
+  }
+});
 </script>
 </body>
 </html>
