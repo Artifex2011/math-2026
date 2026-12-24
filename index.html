@@ -8,9 +8,16 @@
   body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px}
   .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
   h1{font-size:20px;color:#2c3e50}
-  .badge{display:inline-flex;align-items:center;gap:6px;background:#e8f4f8;color:#2980b9;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700}
+  .user-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:#e8f4f8;color:#2980b9;padding:5px 14px 5px 6px;border-radius:25px;font-size:13px;font-weight:700}
+  .link-btn{background:none;border:none;color:#7f8c8d;text-decoration:underline;font-size:12px;cursor:pointer;padding:2px 4px}
+  .av{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#cbd5e1;color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(0,0,0,.1)}
+  .av-sm{width:20px;height:20px;font-size:10px}
+  .av-lg{width:72px;height:72px;font-size:28px;margin:0 auto 6px;border:2px solid #cbd5e1;cursor:pointer;overflow:hidden}
+  .av-hint{font-size:12px;color:#2980b9;cursor:pointer;text-decoration:underline;display:inline-block;margin-bottom:10px}
   .online{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin:12px 0;text-align:left;font-size:13px}
-  .tag{display:inline-block;background:#fff;border:1px solid #86efac;color:#15803d;padding:2px 8px;border-radius:12px;margin:3px;font-weight:700}
+  .online-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .tag{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #86efac;color:#15803d;padding:3px 10px 3px 4px;border-radius:20px;font-weight:700;font-size:12px}
   .tag.me{background:#dcfce7;border-color:#22c55e}
   #timer{font-size:24px;font-weight:700;background:#f8f9fa;padding:18px;border-radius:10px;border:2px dashed #cbd5e1;margin:12px 0}
   #end-bar{background:#fff3cd;color:#856404;padding:8px;border-radius:8px;font-size:13px;font-weight:700;margin:10px 0}
@@ -22,35 +29,45 @@
   .b-login{background:#2ecc71;font-size:16px;padding:12px 24px;margin-top:10px}
   .b-c{background:#3498db}.b-f{background:#9b59b6}.b-g{background:#e67e22}
   .b-u{background:#e0e6ed;color:#333;font-size:12px;margin-left:5px}
-  input{font-size:16px;padding:10px;width:80%;max-width:240px;border:2px solid #cbd5e1;border-radius:8px;text-align:center;margin:6px auto;display:block}
+  input[type="text"],input[type="password"]{font-size:16px;padding:10px;width:80%;max-width:240px;border:2px solid #cbd5e1;border-radius:8px;text-align:center;margin:6px auto;display:block}
   .rank{margin-top:20px;background:#f8f9fa;padding:12px;border-radius:8px;text-align:left;font-size:14px}
-  .rank li{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee}
+  .rank li{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee}
+  .r-left{display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
 <div class="box">
   <h1>🔥 数学チャレンジ 2026問解くまで眠れません 🔥</h1>
+  <input type="file" id="av-file" accept="image/*" style="display:none">
 
   <div id="scr-login">
-    <p style="font-size:14px;color:#666">ニックネームと合言葉を入力して参加 [v3]</p>
-    <input id="in-name" placeholder="ニックネーム" maxlength="15">
-    <input id="in-pass" type="password" placeholder="合言葉">
+    <p style="font-size:14px;color:#666">アイコン・ニックネーム・合言葉を入力して参加</p>
+    <div id="av-prev" class="av av-lg" onclick="pickAv()">👤</div>
+    <div class="av-hint" onclick="pickAv()">📷 アイコン画像を選ぶ（任意）</div>
+    <input type="text" id="in-name" placeholder="ニックネーム" maxlength="15">
+    <input type="password" id="in-pass" placeholder="合言葉">
     <button class="b-login" id="btn-in">入室する</button>
     <p id="err" style="color:#e74c3c;font-size:13px"></p>
   </div>
 
   <div id="scr-wait" style="display:none">
-    <div class="badge"><span class="u-name"></span> さん [v3]</div>
-    <div class="online"><div>🟢 現在待機中（<span class="o-num">1</span>人）</div><div class="o-list"></div></div>
+    <div class="user-top">
+      <div class="badge"><span class="my-av"></span><span><span class="u-name"></span> さん</span></div>
+      <button class="link-btn" onclick="pickAv()">アイコン変更</button>
+    </div>
+    <div class="online"><div>🟢 現在待機中（<span class="o-num">1</span>人）</div><div class="online-tags o-list"></div></div>
     <p style="color:#666">⏳ 開始まであと…</p>
     <div id="timer">0日 00時間 00分 00秒</div>
     <p style="font-size:12px;color:#888">12月31日 13:11 開始 〜 1月1日 0:00 終了</p>
   </div>
 
   <div id="scr-main" style="display:none">
-    <div class="badge"><span class="u-name"></span> さん（自分: <span id="my-pt">0</span>問）</div>
+    <div class="user-top">
+      <div class="badge"><span class="my-av"></span><span><span class="u-name"></span> さん（自分: <span id="my-pt">0</span>問）</span></div>
+      <button class="link-btn" onclick="pickAv()">アイコン変更</button>
+    </div>
     <div id="end-bar">終了まであと: --</div>
-    <div class="online"><div>🟢 ログイン中（<span class="o-num">1</span>人）</div><div class="o-list"></div></div>
+    <div class="online"><div>🟢 ログイン中（<span class="o-num">1</span>人）</div><div class="online-tags o-list"></div></div>
     <div style="font-size:14px;color:#666">全体の残り問題数</div>
     <div id="count">2026</div>
     <div class="bar-bg"><div id="bar"></div></div>
@@ -74,9 +91,83 @@ const GOAL = 2026;
 const $ = (id) => document.getElementById(id);
 
 let me = localStorage.getItem("m26_name") || "";
-let data = { calc: 0, func: 0, geom: 0, users: {}, online: {} };
+let myAv = localStorage.getItem("m26_av") || "";
+let data = { calc: 0, func: 0, geom: 0, users: {}, online: {}, avatars: {} };
 let ended = false;
 let fbDb = null, fbRef = null, fbMod = null;
+
+const cols = ["#3498db","#9b59b6","#e67e22","#16a085","#e74c3c","#2c3e50","#f39c12","#8e44ad"];
+function getCol(n) {
+  let h = 0;
+  for (let i = 0; i < n.length; i++) h = n.charCodeAt(i) + ((h << 5) - h);
+  return cols[Math.abs(h) % cols.length];
+}
+
+function makeAv(name, url, cls) {
+  if (url && url.startsWith("data:image/")) {
+    const img = document.createElement("img");
+    img.src = url;
+    img.className = "av " + (cls || "");
+    return img;
+  }
+  const sp = document.createElement("span");
+  sp.className = "av " + (cls || "");
+  sp.style.background = getCol(name || "?");
+  sp.textContent = (name || "?").charAt(0).toUpperCase();
+  return sp;
+}
+
+function showPrev(url) {
+  if (!url) return;
+  const p = $("av-prev");
+  p.innerHTML = "";
+  const img = document.createElement("img");
+  img.src = url;
+  img.style.cssText = "width:100%;height:100%;border-radius:50%;object-fit:cover";
+  p.appendChild(img);
+}
+if (myAv) showPrev(myAv);
+
+function drawMyAv() {
+  const url = myAv || (data.avatars && data.avatars[me]) || "";
+  document.querySelectorAll(".my-av").forEach(el => {
+    el.innerHTML = "";
+    el.appendChild(makeAv(me, url, ""));
+  });
+}
+
+window.pickAv = () => $("av-file").click();
+
+$("av-file").onchange = (e) => {
+  const f = e.target.files.item(0);
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 96; c.height = 96;
+      const m = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 96, 96);
+      myAv = c.toDataURL("image/jpeg", 0.75);
+      localStorage.setItem("m26_av", myAv);
+      showPrev(myAv);
+      drawMyAv();
+      if (me) {
+        if (!data.avatars) data.avatars = {};
+        data.avatars[me] = myAv;
+        renderOnline();
+        render();
+        if (fbRef && fbMod) {
+          fbMod.updateDoc(fbRef, { ["avatars." + me]: myAv, ["online." + me]: Date.now() }).catch(() => {});
+        }
+      }
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(f);
+  e.target.value = "";
+};
 
 function fmt(ms) {
   if (ms < 0) ms = 0;
@@ -118,6 +209,7 @@ async function initFirebase() {
   try {
     const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
     const appMod = await import(base + "firebase-app.js");
+    
     fbMod = await import(base + "firebase-firestore.js");
     const app = appMod.initializeApp({
       apiKey: "AIzaSyD8hF_mLbDy" + "qkzPf5CFnIWQsAOv4t06jo0",
@@ -132,10 +224,13 @@ async function initFirebase() {
     fbMod.onSnapshot(fbRef, (snap) => {
       if (snap.exists()) {
         data = snap.data();
+        drawMyAv();
         render();
         renderOnline();
       } else {
-        fbMod.setDoc(fbRef, { calc: 0, func: 0, geom: 0, users: {}, online: { [me]: Date.now() } });
+        const initObj = { calc: 0, func: 0, geom: 0, users: {}, online: { [me]: Date.now() }, avatars: {} };
+        if (myAv) initObj.avatars[me] = myAv;
+        fbMod.setDoc(fbRef, initObj);
       }
     });
     ping();
@@ -147,11 +242,14 @@ async function initFirebase() {
 
 function ping() {
   if (!me || !fbRef || !fbMod) return;
-  fbMod.updateDoc(fbRef, { ["online." + me]: Date.now() }).catch(() => {});
+  const p = { ["online." + me]: Date.now() };
+  if (myAv) p["avatars." + me] = myAv;
+  fbMod.updateDoc(fbRef, p).catch(() => {});
 }
 
 function start() {
   document.querySelectorAll(".u-name").forEach(e => e.textContent = me);
+  drawMyAv();
   $("scr-login").style.display = "none";
   tick();
   initFirebase();
@@ -184,11 +282,22 @@ window.add = (cat, v) => {
 function renderOnline() {
   const now = Date.now();
   const on = data.online || {};
+  const avs = data.avatars || {};
   const list = Object.keys(on).filter(k => (now - on[k]) < 45000);
   if (me && !list.includes(me)) list.unshift(me);
   document.querySelectorAll(".o-num").forEach(e => e.textContent = list.length);
   document.querySelectorAll(".o-list").forEach(box => {
-    box.innerHTML = list.map(k => '<span class="tag' + (k === me ? ' me' : '') + '">' + k + (k === me ? '(自分)' : '') + '</span>').join("");
+    box.innerHTML = "";
+    list.forEach(k => {
+      const isMe = k === me;
+      const tag = document.createElement("span");
+      tag.className = isMe ? "tag me" : "tag";
+      tag.appendChild(makeAv(k, isMe ? (myAv || avs[k]) : avs[k], "av-sm"));
+      const tx = document.createElement("span");
+      tx.textContent = isMe ? k + "(自分)" : k;
+      tag.appendChild(tx);
+      box.appendChild(tag);
+    });
   });
 }
 
@@ -197,6 +306,7 @@ function render() {
   const sum = c + f + g;
   const rem = Math.max(0, GOAL - sum);
   const clear = sum >= GOAL;
+  const avs = data.avatars || {};
   $("my-pt").textContent = Math.max(0, (data.users && data.users[me]) || 0);
   $("c-pt").textContent = c;
   $("f-pt").textContent = f;
@@ -212,7 +322,25 @@ function render() {
     $("r-list").style.display = "block";
     const u = data.users || {};
     const keys = Object.keys(u).filter(k => u[k] > 0).sort((a, b) => u[b] - u[a]);
-    $("r-list").innerHTML = keys.map((k, i) => '<li><span>' + (i + 1) + '位 ' + k + '</span><b>' + u[k] + '問</b></li>').join("");
+    const rList = $("r-list");
+    rList.innerHTML = "";
+    keys.forEach((k, i) => {
+      const li = document.createElement("li");
+      const left = document.createElement("span");
+      left.className = "r-left";
+      const rankTxt = document.createElement("span");
+      rankTxt.textContent = (i + 1) + "位";
+      left.appendChild(rankTxt);
+      left.appendChild(makeAv(k, k === me ? (myAv || avs[k]) : avs[k], ""));
+      const nameTxt = document.createElement("span");
+      nameTxt.textContent = k;
+      left.appendChild(nameTxt);
+      const ptTxt = document.createElement("b");
+      ptTxt.textContent = u[k] + "問";
+      li.appendChild(left);
+      li.appendChild(ptTxt);
+      rList.appendChild(li);
+    });
   }
 }
 </script>
