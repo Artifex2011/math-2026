@@ -88,7 +88,7 @@
 <body>
 <div class="box">
   <div class="title-area">
-    <h1>🔥 数学チャレンジ 2026問解くまで眠れません 🔥</h1>
+    <h1>数学チャレンジ 2026問解くまで眠れません</h1>
     <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
       参加者
       <span id="m-badge" class="m-badge">1</span>
@@ -99,8 +99,8 @@
 
   <div id="scr-login">
     <p style="font-size:14px;color:#666">アイコン・ニックネーム・合言葉を入力して参加</p>
-    <div id="av-prev" class="av av-lg" onclick="pickAv()">👤</div>
-    <div class="av-hint" onclick="pickAv()">📷 アイコン画像を選ぶ（任意）</div>
+    <div id="av-prev" class="av av-lg" onclick="pickAv()">?</div>
+    <div class="av-hint" onclick="pickAv()">アイコン画像を選ぶ（任意）</div>
     <input type="text" id="in-name" placeholder="ニックネーム" maxlength="15">
     <input type="password" id="in-pass" placeholder="合言葉">
     <button class="b-login" id="btn-in">入室する</button>
@@ -113,10 +113,10 @@
       <button class="link-btn" onclick="openRename()">名前変更</button>
       <button class="link-btn" onclick="pickAv()">アイコン変更</button>
     </div>
-    <p style="color:#666">⏳ 開始まであと…</p>
+    <p style="color:#666">開始まであと…</p>
     <div id="timer">0日 00時間 00分 00秒</div>
     <p style="font-size:12px;color:#888">12月31日 13:11 開始 〜 1月1日 0:00 終了</p>
-    <div class="sync-note" id="sync-note-wait">同期状態を確認中...</div>
+    <div class="sync-note" id="sync-note-wait">Firestore接続を確認中...</div>
   </div>
 
   <div id="scr-main" style="display:none">
@@ -132,25 +132,25 @@
     <div id="stat" style="font-size:13px;font-weight:700">0 / 2026問 (0%)</div>
 
     <div id="solve-area">
-      <div class="row"><div><b>🔢 計算</b> (<span id="c-pt">0</span>問)</div><div><button class="b-c act" onclick="add('calc',1)">解いた！</button><button class="b-u act" onclick="add('calc',-1)">戻す</button></div></div>
-      <div class="row"><div><b>📈 関数</b> (<span id="f-pt">0</span>問)</div><div><button class="b-f act" onclick="add('func',1)">解いた！</button><button class="b-u act" onclick="add('func',-1)">戻す</button></div></div>
-      <div class="row"><div><b>📐 図形</b> (<span id="g-pt">0</span>問)</div><div><button class="b-g act" onclick="add('geom',1)">解いた！</button><button class="b-u act" onclick="add('geom',-1)">戻す</button></div></div>
+      <div class="row"><div><b>[計算]</b> (<span id="c-pt">0</span>問)</div><div><button class="b-c act" onclick="add('calc',1)">解いた！</button><button class="b-u act" onclick="add('calc',-1)">戻す</button></div></div>
+      <div class="row"><div><b>[関数]</b> (<span id="f-pt">0</span>問)</div><div><button class="b-f act" onclick="add('func',1)">解いた！</button><button class="b-u act" onclick="add('func',-1)">戻す</button></div></div>
+      <div class="row"><div><b>[図形]</b> (<span id="g-pt">0</span>問)</div><div><button class="b-g act" onclick="add('geom',1)">解いた！</button><button class="b-u act" onclick="add('geom',-1)">戻す</button></div></div>
     </div>
 
     <div class="rank" id="rank-box">
-      <div style="font-weight:700;text-align:center;margin-bottom:8px">🏆 最終結果発表！</div>
+      <div style="font-weight:700;text-align:center;margin-bottom:8px">最終結果発表！</div>
       <ul id="r-list" style="list-style:none;padding:0;margin:0"></ul>
     </div>
 
-    <div class="sync-note" id="sync-note">同期状態を確認中...</div>
+    <div class="sync-note" id="sync-note">Firestore接続を確認中...</div>
   </div>
 </div>
 
 <div id="modal-rename" class="modal-bg" onclick="closeRename()">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-head">
-      <div class="modal-title">✏️ ニックネーム変更</div>
-      <button type="button" class="modal-close" onclick="closeRename()">×</button>
+      <div class="modal-title">ニックネーム変更</div>
+      <button type="button" class="modal-close" onclick="closeRename()">x</button>
     </div>
     <p style="font-size:13px;color:#64748b;margin:0 0 8px">新しいニックネーム（最大15文字）を入力してください。これまでの解答数とアイコンも引き継がれます。</p>
     <input type="text" id="in-rename" placeholder="新しいニックネーム" maxlength="15">
@@ -164,52 +164,58 @@
 <div id="modal-members" class="modal-bg" onclick="closeMembers()">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-head">
-      <div class="modal-title">👥 参加者一覧（計 <span id="m-total">1</span>人）</div>
-      <button type="button" class="modal-close" onclick="closeMembers()">×</button>
+      <div class="modal-title">参加者一覧（計 <span id="m-total">1</span>人）</div>
+      <button type="button" class="modal-close" onclick="closeMembers()">x</button>
     </div>
-    <div class="sec-label">🟢 オンライン（<span id="on-num">1</span>人）</div>
+    <div class="sec-label">[ON] オンライン（<span id="on-num">1</span>人）</div>
     <div class="online-tags" id="on-list"></div>
     <div id="off-wrap" style="display:none">
-      <div class="sec-label" style="margin-top:14px">⚪ オフライン・1問以上解答済み（<span id="off-num">0</span>人）</div>
+      <div class="sec-label" style="margin-top:14px">[OFF] オフライン・1問以上解答済み（<span id="off-num">0</span>人）</div>
       <div class="online-tags" id="off-list"></div>
     </div>
   </div>
 </div>
 
-<div class="ver">Ver.4</div>
+<div class="ver">Ver.2</div>
 
 <script>
 const PASS = "kotoshihariajyuuhuetane";
-const T_START = new Date("2026-12-26T07:45:00+09:00").getTime();
-const T_END = new Date("2026-12-26T08:00:00+09:00").getTime();
+const T_START = new Date("2026-12-31T13:11:00+09:00").getTime();
+const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
-const STORE_KEY = "m26_data_v4";
-const ROOM_PATH = "math2026_room";
+const STORE_KEY = "m26_fs_v2";
+const DOC_PATH = "math2026/main";
 const $ = function(id) { return document.getElementById(id); };
 
-/* GitHub Pagesから複数人共有する場合はここにFirebase設定を入力 */
+/* いただいたFirebase設定（Firestore用） */
 const FB_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyD8hF_mLbDyqkzPf5CFnIWQsAOv4t06jo0",
+  authDomain: "math-challenge-2026-1157e.firebaseapp.com",
+  projectId: "math-challenge-2026-1157e",
+  storageBucket: "math-challenge-2026-1157e.firebasestorage.app",
+  messagingSenderId: "482091822630",
+  appId: "1:482091822630:web:2e67996801f7979c44c0e7"
 };
 
 let me = localStorage.getItem("m26_name") || "";
 let myAv = localStorage.getItem("m26_av") || "";
-let data = { calc: 0, func: 0, geom: 0, users: {}, online: {}, avatars: {} };
+let data = { calc: 0, func: 0, geom: 0, users: {}, online: {}, avatars: {}, names: {} };
 let ended = false;
 let timerId = null;
 let hbId = null;
 let cloudEnabled = false;
-let fbBridge = null;
+let fsBridge = null;
 
 function sanitizeKey(name) {
   return String(name || "").replace(/[.#$\[\]\/]/g, "_");
+}
+
+function displayNameForKey(k) {
+  if (!k) return "?";
+  if (data.names && data.names[k]) return data.names[k];
+  if (me && sanitizeKey(me) === k) return me;
+  return k;
 }
 
 function updateSyncStatus(text) {
@@ -228,6 +234,7 @@ function loadLocal() {
       data.users = parsed.users || {};
       data.online = parsed.online || {};
       data.avatars = parsed.avatars || {};
+      data.names = parsed.names || {};
     }
   } catch (e) {}
 }
@@ -238,78 +245,88 @@ function saveLocal() {
   } catch (e) {}
 }
 
-function pushCloudUpdates(updates) {
-  if (!cloudEnabled || !fbBridge) return;
+function applyRemoteDoc(val) {
+  if (!val) return;
+  data.calc = Number(val.calc) || 0;
+  data.func = Number(val.func) || 0;
+  data.geom = Number(val.geom) || 0;
+  data.users = val.users || {};
+  data.online = val.online || {};
+  data.avatars = val.avatars || {};
+  data.names = val.names || {};
+  saveLocal();
+  if (me) {
+    const mk = sanitizeKey(me);
+    if (data.avatars[mk]) {
+      myAv = data.avatars[mk];
+      try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+    }
+    refreshMyUI();
+    renderMain();
+    renderOnline();
+  }
+}
+
+function pushFirestoreMerge(payload) {
+  if (!cloudEnabled || !fsBridge) return;
   try {
-    const r = fbBridge.ref(fbBridge.db, ROOM_PATH);
-    fbBridge.update(r, updates);
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", "main");
+    fsBridge.setDoc(dRef, payload, { merge: true }).catch(function() {});
   } catch (e) {}
 }
 
-function initFirebaseIfConfigured() {
-  if (!FB_CONFIG.databaseURL || !FB_CONFIG.apiKey) {
+function startFirestoreListener() {
+  if (!fsBridge) return;
+  cloudEnabled = true;
+  updateSyncStatus("Firestoreリアルタイム共有中");
+
+  const dRef = fsBridge.doc(fsBridge.db, "math2026", "main");
+  fsBridge.onSnapshot(dRef, function(snap) {
+    if (snap.exists()) {
+      applyRemoteDoc(snap.data());
+    } else if (me) {
+      heartbeat();
+    }
+  }, function() {
+    updateSyncStatus("Firestore読み取りエラー（ルールや接続を確認してください）");
+  });
+
+  if (me) heartbeat();
+}
+
+function initFirestore() {
+  if (!FB_CONFIG.projectId || !FB_CONFIG.apiKey) {
     cloudEnabled = false;
-    updateSyncStatus("共有モード: ローカル保存（Firebase未設定・同一ブラウザ/別タブ間で反映）");
+    updateSyncStatus("ローカル保存モード（Firestore設定未入力）");
     return;
   }
 
-  const sdkUrl = "https://www.gstatic." + "com/firebasejs/10.12.2/firebase-app.js";
-  const dbUrl = "https://www.gstatic." + "com/firebasejs/10.12.2/firebase-database.js";
+  /* チャットでのURL自動短縮防止のため + で分割 */
+  const appUrl = "https://www.gstatic." + "com/firebasejs/10.12.2/firebase-app.js";
+  const fsUrl = "https://www.gstatic." + "com/firebasejs/10.12.2/firebase-firestore.js";
 
   const loaderCode =
-    "try {" +
-    "import { initializeApp } from '" + sdkUrl + "';" +
-    "import { getDatabase, ref, update, runTransaction, onValue } from '" + dbUrl + "';" +
+    "import { initializeApp } from '" + appUrl + "';" +
+    "import { getFirestore, doc, setDoc, onSnapshot, runTransaction } from '" + fsUrl + "';" +
     "const cfg = " + JSON.stringify(FB_CONFIG) + ";" +
     "const app = initializeApp(cfg);" +
-    "const db = getDatabase(app);" +
-    "window.__fbBridge = { db: db, ref: ref, update: update, runTransaction: runTransaction, onValue: onValue };" +
-    "window.dispatchEvent(new Event('fb-ready'));" +
-    "} catch (e) { window.dispatchEvent(new Event('fb-err')); }";
+    "const db = getFirestore(app);" +
+    "window.__fsBridge = { db: db, doc: doc, setDoc: setDoc, onSnapshot: onSnapshot, runTransaction: runTransaction };" +
+    "window.dispatchEvent(new Event('fs-ready'));";
 
-  window.addEventListener("fb-err", function() {
-    cloudEnabled = false;
-    updateSyncStatus("共有モード: Firebase接続失敗（ローカル保存で動作中）");
-  });
-
-  window.addEventListener("fb-ready", function() {
-    if (!window.__fbBridge) return;
-    fbBridge = window.__fbBridge;
-    cloudEnabled = true;
-    updateSyncStatus("共有モード: リアルタイム同期中（Firebase接続済み）");
-
-    const r = fbBridge.ref(fbBridge.db, ROOM_PATH);
-    fbBridge.onValue(r, function(snap) {
-      const val = snap.val();
-      if (val) {
-        data.calc = Number(val.calc) || 0;
-        data.func = Number(val.func) || 0;
-        data.geom = Number(val.geom) || 0;
-        data.users = val.users || {};
-        data.online = val.online || {};
-        data.avatars = val.avatars || {};
-        saveLocal();
-        if (me) {
-          const mk = sanitizeKey(me);
-          if (data.avatars[mk]) {
-            myAv = data.avatars[mk];
-            try { localStorage.setItem("m26_av", myAv); } catch (err) {}
-          }
-          refreshMyUI();
-          renderMain();
-          renderOnline();
-        }
-      } else if (me) {
-        heartbeat();
-      }
-    });
-
-    if (me) heartbeat();
+  window.addEventListener("fs-ready", function() {
+    if (!window.__fsBridge) return;
+    fsBridge = window.__fsBridge;
+    startFirestoreListener();
   });
 
   const sc = document.createElement("script");
   sc.type = "module";
   sc.textContent = loaderCode;
+  sc.onerror = function() {
+    cloudEnabled = false;
+    updateSyncStatus("Firestore SDKの読み込みに失敗しました");
+  };
   document.body.appendChild(sc);
 }
 
@@ -376,11 +393,13 @@ window.saveRename = function() {
   if (oldKey in data.users) delete data.users[oldKey];
   if (oldKey in data.avatars) delete data.avatars[oldKey];
   if (oldKey in data.online) delete data.online[oldKey];
+  if (oldKey in data.names) delete data.names[oldKey];
 
   me = nextName;
   localStorage.setItem("m26_name", me);
   data.users[nextKey] = oldPt;
   data.online[nextKey] = now;
+  data.names[nextKey] = me;
   if (oldAv) {
     myAv = oldAv;
     data.avatars[nextKey] = oldAv;
@@ -389,14 +408,35 @@ window.saveRename = function() {
 
   saveLocal();
 
-  const ups = {};
-  ups["users/" + oldKey] = null;
-  ups["avatars/" + oldKey] = null;
-  ups["online/" + oldKey] = null;
-  ups["users/" + nextKey] = oldPt;
-  ups["online/" + nextKey] = now;
-  if (oldAv) ups["avatars/" + nextKey] = oldAv;
-  pushCloudUpdates(ups);
+  const payload = { users: {}, online: {}, names: {}, avatars: {} };
+  payload.users[nextKey] = oldPt;
+  payload.online[nextKey] = now;
+  payload.names[nextKey] = me;
+  if (oldAv) payload.avatars[nextKey] = oldAv;
+
+  if (cloudEnabled && fsBridge) {
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", "main");
+    fsBridge.runTransaction(fsBridge.db, function(tx) {
+      return tx.get(dRef).then(function(snap) {
+        const cur = snap.exists() ? snap.data() : {};
+        const u = Object.assign({}, cur.users || {});
+        const o = Object.assign({}, cur.online || {});
+        const n = Object.assign({}, cur.names || {});
+        const a = Object.assign({}, cur.avatars || {});
+        delete u[oldKey];
+        delete o[oldKey];
+        delete n[oldKey];
+        delete a[oldKey];
+        u[nextKey] = oldPt;
+        o[nextKey] = now;
+        n[nextKey] = me;
+        if (oldAv) a[nextKey] = oldAv;
+        tx.set(dRef, { users: u, online: o, names: n, avatars: a, updatedAt: now }, { merge: true });
+      });
+    }).catch(function() {
+      pushFirestoreMerge(payload);
+    });
+  }
 
   refreshMyUI();
   renderMain();
@@ -436,7 +476,7 @@ function showPrev(url) {
     img.style.objectFit = "cover";
     prev.appendChild(img);
   } else {
-    prev.textContent = "👤";
+    prev.textContent = "?";
   }
 }
 
@@ -493,10 +533,12 @@ $("av-file").addEventListener("change", function(e) {
     if (me) {
       const mk = sanitizeKey(me);
       data.avatars[mk] = myAv;
+      data.names[mk] = me;
       saveLocal();
-      const ups = {};
-      ups["avatars/" + mk] = myAv;
-      pushCloudUpdates(ups);
+      const payload = { avatars: {}, names: {} };
+      payload.avatars[mk] = myAv;
+      payload.names[mk] = me;
+      pushFirestoreMerge(payload);
       refreshMyUI();
       renderOnline();
       renderMain();
@@ -510,14 +552,20 @@ function heartbeat() {
   const mk = sanitizeKey(me);
   const now = Date.now();
   data.online[mk] = now;
+  data.names[mk] = me;
   if (typeof data.users[mk] !== "number") data.users[mk] = 0;
   if (myAv) data.avatars[mk] = myAv;
   saveLocal();
 
-  const ups = {};
-  ups["online/" + mk] = now;
-  if (myAv) ups["avatars/" + mk] = myAv;
-  pushCloudUpdates(ups);
+  const payload = { online: {}, names: {}, users: {}, updatedAt: now };
+  payload.online[mk] = now;
+  payload.names[mk] = me;
+  payload.users[mk] = data.users[mk];
+  if (myAv) {
+    payload.avatars = {};
+    payload.avatars[mk] = myAv;
+  }
+  pushFirestoreMerge(payload);
 }
 
 function getTotal() {
@@ -527,51 +575,52 @@ function getTotal() {
 function renderOnline() {
   const now = Date.now();
   const mk = sanitizeKey(me);
-  const onlineNames = [];
-  const offlineNames = [];
+  const onlineKeys = [];
+  const offlineKeys = [];
   const seen = {};
 
   const onKeys = Object.keys(data.online || {});
   for (let i = 0; i < onKeys.length; i++) {
-    const n = onKeys[i];
-    if (now - data.online[n] < ONLINE_TTL) {
-      onlineNames.push(n);
-      seen[n] = true;
+    const k = onKeys[i];
+    if (now - data.online[k] < ONLINE_TTL) {
+      onlineKeys.push(k);
+      seen[k] = true;
     }
   }
   if (mk && !seen[mk]) {
-    onlineNames.push(mk);
+    onlineKeys.push(mk);
     seen[mk] = true;
   }
 
   const uKeys = Object.keys(data.users || {});
   for (let i = 0; i < uKeys.length; i++) {
-    const n = uKeys[i];
-    if (!seen[n] && (Number(data.users[n]) || 0) >= 1) {
-      offlineNames.push(n);
+    const k = uKeys[i];
+    if (!seen[k] && (Number(data.users[k]) || 0) >= 1) {
+      offlineKeys.push(k);
     }
   }
 
-  const totalPeople = onlineNames.length + offlineNames.length;
+  const totalPeople = onlineKeys.length + offlineKeys.length;
   $("m-badge").textContent = String(totalPeople);
   $("m-total").textContent = String(totalPeople);
-  $("on-num").textContent = String(onlineNames.length);
-  $("off-num").textContent = String(offlineNames.length);
+  $("on-num").textContent = String(onlineKeys.length);
+  $("off-num").textContent = String(offlineKeys.length);
 
   const onList = $("on-list");
   onList.innerHTML = "";
-  for (let i = 0; i < onlineNames.length; i++) {
-    const n = onlineNames[i];
-    const isMe = n === mk;
+  for (let i = 0; i < onlineKeys.length; i++) {
+    const k = onlineKeys[i];
+    const isMe = k === mk;
+    const label = displayNameForKey(k);
     const tag = document.createElement("span");
     tag.className = "tag" + (isMe ? " me" : "");
-    tag.appendChild(makeAv(n, data.avatars[n] || (isMe ? myAv : ""), "av-sm"));
+    tag.appendChild(makeAv(label, data.avatars[k] || (isMe ? myAv : ""), "av-sm"));
     const dot = document.createElement("span");
     dot.className = "dot-on";
     tag.appendChild(dot);
     const txt = document.createElement("span");
-    const pt = Number(data.users[n]) || 0;
-    txt.textContent = (isMe ? me + " (自分)" : n) + " " + pt + "問";
+    const pt = Number(data.users[k]) || 0;
+    txt.textContent = label + (isMe ? " (自分)" : "") + " " + pt + "問";
     tag.appendChild(txt);
     onList.appendChild(tag);
   }
@@ -579,18 +628,19 @@ function renderOnline() {
   const offWrap = $("off-wrap");
   const offList = $("off-list");
   offList.innerHTML = "";
-  if (offlineNames.length > 0) {
+  if (offlineKeys.length > 0) {
     offWrap.style.display = "block";
-    for (let i = 0; i < offlineNames.length; i++) {
-      const n = offlineNames[i];
+    for (let i = 0; i < offlineKeys.length; i++) {
+      const k = offlineKeys[i];
+      const label = displayNameForKey(k);
       const tag = document.createElement("span");
       tag.className = "tag off";
-      tag.appendChild(makeAv(n, data.avatars[n] || "", "av-sm"));
+      tag.appendChild(makeAv(label, data.avatars[k] || "", "av-sm"));
       const dot = document.createElement("span");
       dot.className = "dot-off";
       tag.appendChild(dot);
       const txt = document.createElement("span");
-      txt.textContent = n + " " + (Number(data.users[n]) || 0) + "問";
+      txt.textContent = label + " " + (Number(data.users[k]) || 0) + "問";
       tag.appendChild(txt);
       offList.appendChild(tag);
     }
@@ -606,8 +656,8 @@ function renderRank() {
   const mk = sanitizeKey(me);
   const keys = Object.keys(data.users || {});
   for (let i = 0; i < keys.length; i++) {
-    const n = keys[i];
-    arr.push({ key: n, name: n === mk ? me : n, pt: Number(data.users[n]) || 0 });
+    const k = keys[i];
+    arr.push({ key: k, name: displayNameForKey(k), pt: Number(data.users[k]) || 0 });
   }
   arr.sort(function(a, b) { return b.pt - a.pt; });
   if (arr.length === 0) {
@@ -673,24 +723,44 @@ window.add = function(type, delta) {
   const curUser = Number(data.users[mk]) || 0;
   if (delta < 0 && (curCat <= 0 || curUser <= 0)) return;
 
-  if (cloudEnabled && fbBridge) {
-    const catRef = fbBridge.ref(fbBridge.db, ROOM_PATH + "/" + type);
-    const userRef = fbBridge.ref(fbBridge.db, ROOM_PATH + "/users/" + mk);
-    fbBridge.runTransaction(catRef, function(cur) {
-      const v = Number(cur) || 0;
-      return Math.max(0, v + delta);
-    });
-    fbBridge.runTransaction(userRef, function(cur) {
-      const v = Number(cur) || 0;
-      return Math.max(0, v + delta);
-    });
-    const ups = {};
-    ups["online/" + mk] = now;
-    pushCloudUpdates(ups);
+  if (cloudEnabled && fsBridge) {
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", "main");
+    fsBridge.runTransaction(fsBridge.db, function(tx) {
+      return tx.get(dRef).then(function(snap) {
+        const cur = snap.exists() ? snap.data() : {};
+        const cVal = Number(cur.calc) || 0;
+        const fVal = Number(cur.func) || 0;
+        const gVal = Number(cur.geom) || 0;
+        const uMap = Object.assign({}, cur.users || {});
+        const oMap = Object.assign({}, cur.online || {});
+        const nMap = Object.assign({}, cur.names || {});
+        const uVal = Number(uMap[mk]) || 0;
+
+        let nextCat = type === "calc" ? cVal : type === "func" ? fVal : gVal;
+        if (delta < 0 && (nextCat <= 0 || uVal <= 0)) return;
+
+        nextCat = Math.max(0, nextCat + delta);
+        uMap[mk] = Math.max(0, uVal + delta);
+        oMap[mk] = now;
+        nMap[mk] = me;
+
+        const nextDoc = {
+          calc: type === "calc" ? nextCat : cVal,
+          func: type === "func" ? nextCat : fVal,
+          geom: type === "geom" ? nextCat : gVal,
+          users: uMap,
+          online: oMap,
+          names: nMap,
+          updatedAt: now
+        };
+        tx.set(dRef, nextDoc, { merge: true });
+      });
+    }).catch(function() {});
   } else {
     data[type] = Math.max(0, curCat + delta);
     data.users[mk] = Math.max(0, curUser + delta);
     data.online[mk] = now;
+    data.names[mk] = me;
     saveLocal();
     renderMain();
     renderOnline();
@@ -760,6 +830,7 @@ $("btn-in").addEventListener("click", function() {
   me = name;
   const mk = sanitizeKey(me);
   localStorage.setItem("m26_name", me);
+  data.names[mk] = me;
   if (myAv) {
     localStorage.setItem("m26_av", myAv);
     data.avatars[mk] = myAv;
@@ -767,10 +838,15 @@ $("btn-in").addEventListener("click", function() {
   if (typeof data.users[mk] !== "number") data.users[mk] = 0;
   saveLocal();
 
-  const ups = {};
-  ups["online/" + mk] = Date.now();
-  if (myAv) ups["avatars/" + mk] = myAv;
-  pushCloudUpdates(ups);
+  const payload = { online: {}, names: {}, users: {}, updatedAt: Date.now() };
+  payload.online[mk] = Date.now();
+  payload.names[mk] = me;
+  payload.users[mk] = data.users[mk];
+  if (myAv) {
+    payload.avatars = {};
+    payload.avatars[mk] = myAv;
+  }
+  pushFirestoreMerge(payload);
 
   enterApp();
 });
@@ -805,7 +881,7 @@ window.addEventListener("focus", onResume);
 
 loadLocal();
 if (myAv) showPrev(myAv);
-initFirebaseIfConfigured();
+initFirestore();
 if (me) {
   $("in-name").value = me;
   enterApp();
