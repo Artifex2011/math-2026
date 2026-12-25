@@ -5,39 +5,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>数学チャレンジ 2026</title>
 <style>
-  body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px}
-  .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1)}
-  h1{font-size:20px;color:#2c3e50}
+  body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px;margin:0}
+  .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1);position:relative;padding-bottom:36px}
+
+  .title-area{position:relative;padding-bottom:18px;margin-bottom:8px}
+  h1{font-size:20px;color:#2c3e50;margin:0;padding:0 12px}
+  .btn-members{
+    position:absolute;right:0;bottom:-6px;
+    width:52px;height:52px;border-radius:50%;
+    background:#c0392b;color:#fff;
+    font-size:12px;font-weight:700;padding:0;
+    display:none;align-items:center;justify-content:center;
+    box-shadow:0 3px 8px rgba(192,57,43,.35);
+    border:2px solid #fff;cursor:pointer;z-index:10;
+    transition:transform .15s;
+  }
+  .btn-members:active{transform:scale(0.94)}
+  .m-badge{
+    position:absolute;top:-4px;right:-4px;
+    background:#27ae60;color:#fff;font-size:10px;
+    min-width:18px;height:18px;line-height:18px;
+    border-radius:10px;padding:0 4px;border:1.5px solid #fff;
+  }
+
   .user-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
   .badge{display:inline-flex;align-items:center;gap:8px;background:#e8f4f8;color:#2980b9;padding:5px 14px 5px 6px;border-radius:25px;font-size:13px;font-weight:700}
   .link-btn{background:none;border:none;color:#7f8c8d;text-decoration:underline;font-size:12px;cursor:pointer;padding:2px 4px}
   .av{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#cbd5e1;color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(0,0,0,.1)}
-  .av-sm{width:20px;height:20px;font-size:10px}
+  .av-sm{width:22px;height:22px;font-size:11px}
   .av-lg{width:72px;height:72px;font-size:28px;margin:0 auto 6px;border:2px solid #cbd5e1;cursor:pointer;overflow:hidden}
   .av-hint{font-size:12px;color:#2980b9;cursor:pointer;text-decoration:underline;display:inline-block;margin-bottom:10px}
-  .online{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin:12px 0;text-align:left;font-size:13px}
-  .online-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .tag{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #86efac;color:#15803d;padding:3px 10px 3px 4px;border-radius:20px;font-weight:700;font-size:12px}
+
+  .modal-bg{
+    display:none;position:fixed;inset:0;
+    background:rgba(0,0,0,.55);z-index:100;
+    align-items:flex-start;justify-content:center;
+    padding:24px 16px;overflow-y:auto;
+  }
+  .modal-bg.open{display:flex}
+  .modal-card{
+    background:#fff;width:100%;max-width:440px;
+    border-radius:14px;padding:18px;text-align:left;
+    box-shadow:0 10px 25px rgba(0,0,0,.25);
+    animation:popIn .18s ease-out;
+  }
+  @keyframes popIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:12px}
+  .modal-title{font-weight:700;font-size:15px;color:#2c3e50}
+  .modal-close{background:#f1f5f9;color:#64748b;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;padding:0;line-height:30px;text-align:center;cursor:pointer}
+  .sec-label{font-size:12px;font-weight:700;color:#475569;margin:10px 0 6px}
+  .online-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #86efac;color:#15803d;padding:4px 10px 4px 5px;border-radius:20px;font-weight:700;font-size:12px}
   .tag.me{background:#dcfce7;border-color:#22c55e}
+  .tag.off{background:#f8fafc;border-color:#cbd5e1;color:#64748b;opacity:.85}
+  .dot-on{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
+  .dot-off{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block}
+
   #timer{font-size:24px;font-weight:700;background:#f8f9fa;padding:18px;border-radius:10px;border:2px dashed #cbd5e1;margin:12px 0}
   #end-bar{background:#fff3cd;color:#856404;padding:8px;border-radius:8px;font-size:13px;font-weight:700;margin:10px 0}
   #count{font-size:60px;font-weight:700;color:#e74c3c;margin:5px 0}
   .bar-bg{background:#ecf0f1;border-radius:10px;height:16px;overflow:hidden;margin:12px 0}
-  #bar{background:#2ecc71;height:100%;width:0%}
+  #bar{background:#2ecc71;height:100%;width:0%;transition:width .2s}
   .row{display:flex;justify-content:space-between;align-items:center;background:#f8f9fa;padding:12px;border-radius:8px;margin-top:10px;border:1px solid #e9ecef}
   button{border:none;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;color:#fff}
   .b-login{background:#2ecc71;font-size:16px;padding:12px 24px;margin-top:10px}
   .b-c{background:#3498db}.b-f{background:#9b59b6}.b-g{background:#e67e22}
   .b-u{background:#e0e6ed;color:#333;font-size:12px;margin-left:5px}
+  .b-save{background:#2980b9;padding:9px 16px;margin-top:10px}
   input[type="text"],input[type="password"]{font-size:16px;padding:10px;width:80%;max-width:240px;border:2px solid #cbd5e1;border-radius:8px;text-align:center;margin:6px auto;display:block}
-  .rank{margin-top:20px;background:#f8f9fa;padding:12px;border-radius:8px;text-align:left;font-size:14px}
+  .rank{margin-top:20px;background:#f8f9fa;padding:12px;border-radius:8px;text-align:left;font-size:14px;display:none}
   .rank li{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee}
   .r-left{display:flex;align-items:center;gap:8px}
+  .sync-note{font-size:11px;color:#94a3b8;margin-top:12px}
+
+  .ver{
+    position:fixed;right:10px;bottom:8px;
+    font-size:11px;color:#94a3b8;background:rgba(255,255,255,0.85);
+    padding:2px 6px;border-radius:4px;pointer-events:none;z-index:200;
+  }
 </style>
 </head>
 <body>
 <div class="box">
-  <h1>🔥 数学チャレンジ 2026問解くまで眠れません 🔥</h1>
+  <div class="title-area">
+    <h1>🔥 数学チャレンジ 2026問解くまで眠れません 🔥</h1>
+    <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
+      参加者
+      <span id="m-badge" class="m-badge">1</span>
+    </button>
+  </div>
+
   <input type="file" id="av-file" accept="image/*" style="display:none">
 
   <div id="scr-login">
@@ -53,48 +110,299 @@
   <div id="scr-wait" style="display:none">
     <div class="user-top">
       <div class="badge"><span class="my-av"></span><span><span class="u-name"></span> さん</span></div>
+      <button class="link-btn" onclick="openRename()">名前変更</button>
       <button class="link-btn" onclick="pickAv()">アイコン変更</button>
     </div>
-    <div class="online"><div>🟢 現在待機中（<span class="o-num">1</span>人）</div><div class="online-tags o-list"></div></div>
     <p style="color:#666">⏳ 開始まであと…</p>
     <div id="timer">0日 00時間 00分 00秒</div>
     <p style="font-size:12px;color:#888">12月31日 13:11 開始 〜 1月1日 0:00 終了</p>
+    <div class="sync-note" id="sync-note-wait">同期状態を確認中...</div>
   </div>
 
   <div id="scr-main" style="display:none">
     <div class="user-top">
       <div class="badge"><span class="my-av"></span><span><span class="u-name"></span> さん（自分: <span id="my-pt">0</span>問）</span></div>
+      <button class="link-btn" onclick="openRename()">名前変更</button>
       <button class="link-btn" onclick="pickAv()">アイコン変更</button>
     </div>
     <div id="end-bar">終了まであと: --</div>
-    <div class="online"><div>🟢 ログイン中（<span class="o-num">1</span>人）</div><div class="online-tags o-list"></div></div>
     <div style="font-size:14px;color:#666">全体の残り問題数</div>
     <div id="count">2026</div>
     <div class="bar-bg"><div id="bar"></div></div>
     <div id="stat" style="font-size:13px;font-weight:700">0 / 2026問 (0%)</div>
-    <div class="row"><div><b>🔢 計算</b> (<span id="c-pt">0</span>問)</div><div><button class="b-c act" onclick="add('calc',1)">解いた！</button><button class="b-u act" onclick="add('calc',-1)">戻す</button></div></div>
-    <div class="row"><div><b>📈 関数</b> (<span id="f-pt">0</span>問)</div><div><button class="b-f act" onclick="add('func',1)">解いた！</button><button class="b-u act" onclick="add('func',-1)">戻す</button></div></div>
-    <div class="row"><div><b>📐 図形</b> (<span id="g-pt">0</span>問)</div><div><button class="b-g act" onclick="add('geom',1)">解いた！</button><button class="b-u act" onclick="add('geom',-1)">戻す</button></div></div>
-    <div class="rank">
-      <div style="font-weight:700;text-align:center;margin-bottom:8px" id="r-title">🔒 個人スコア（終了後に公開）</div>
-      <div id="r-lock" style="text-align:center;color:#777;font-size:12px">2026問達成 または 1月1日 0:00 に公開されます</div>
-      <ul id="r-list" style="list-style:none;padding:0;margin:0;display:none"></ul>
+
+    <div id="solve-area">
+      <div class="row"><div><b>🔢 計算</b> (<span id="c-pt">0</span>問)</div><div><button class="b-c act" onclick="add('calc',1)">解いた！</button><button class="b-u act" onclick="add('calc',-1)">戻す</button></div></div>
+      <div class="row"><div><b>📈 関数</b> (<span id="f-pt">0</span>問)</div><div><button class="b-f act" onclick="add('func',1)">解いた！</button><button class="b-u act" onclick="add('func',-1)">戻す</button></div></div>
+      <div class="row"><div><b>📐 図形</b> (<span id="g-pt">0</span>問)</div><div><button class="b-g act" onclick="add('geom',1)">解いた！</button><button class="b-u act" onclick="add('geom',-1)">戻す</button></div></div>
+    </div>
+
+    <div class="rank" id="rank-box">
+      <div style="font-weight:700;text-align:center;margin-bottom:8px">🏆 最終結果発表！</div>
+      <ul id="r-list" style="list-style:none;padding:0;margin:0"></ul>
+    </div>
+
+    <div class="sync-note" id="sync-note">同期状態を確認中...</div>
+  </div>
+</div>
+
+<div id="modal-rename" class="modal-bg" onclick="closeRename()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">✏️ ニックネーム変更</div>
+      <button type="button" class="modal-close" onclick="closeRename()">×</button>
+    </div>
+    <p style="font-size:13px;color:#64748b;margin:0 0 8px">新しいニックネーム（最大15文字）を入力してください。これまでの解答数とアイコンも引き継がれます。</p>
+    <input type="text" id="in-rename" placeholder="新しいニックネーム" maxlength="15">
+    <p id="rename-err" style="color:#e74c3c;font-size:12px;margin:6px 0 0;min-height:16px"></p>
+    <div style="text-align:right">
+      <button type="button" class="b-save" onclick="saveRename()">変更を保存</button>
     </div>
   </div>
 </div>
 
+<div id="modal-members" class="modal-bg" onclick="closeMembers()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">👥 参加者一覧（計 <span id="m-total">1</span>人）</div>
+      <button type="button" class="modal-close" onclick="closeMembers()">×</button>
+    </div>
+    <div class="sec-label">🟢 オンライン（<span id="on-num">1</span>人）</div>
+    <div class="online-tags" id="on-list"></div>
+    <div id="off-wrap" style="display:none">
+      <div class="sec-label" style="margin-top:14px">⚪ オフライン・1問以上解答済み（<span id="off-num">0</span>人）</div>
+      <div class="online-tags" id="off-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ver">Ver.4</div>
+
 <script>
 const PASS = "kotoshihariajyuuhuetane";
-const T_START = new Date("2026-12-31T13:11:00+09:00").getTime();
-const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
+const T_START = new Date("2026-12-26T07:45:00+09:00").getTime();
+const T_END = new Date("2026-12-26T08:00:00+09:00").getTime();
 const GOAL = 2026;
-const $ = (id) => document.getElementById(id);
+const ONLINE_TTL = 60000;
+const STORE_KEY = "m26_data_v4";
+const ROOM_PATH = "math2026_room";
+const $ = function(id) { return document.getElementById(id); };
+
+/* GitHub Pagesから複数人共有する場合はここにFirebase設定を入力 */
+const FB_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
 
 let me = localStorage.getItem("m26_name") || "";
 let myAv = localStorage.getItem("m26_av") || "";
 let data = { calc: 0, func: 0, geom: 0, users: {}, online: {}, avatars: {} };
 let ended = false;
-let fbDb = null, fbRef = null, fbMod = null;
+let timerId = null;
+let hbId = null;
+let cloudEnabled = false;
+let fbBridge = null;
+
+function sanitizeKey(name) {
+  return String(name || "").replace(/[.#$\[\]\/]/g, "_");
+}
+
+function updateSyncStatus(text) {
+  if ($("sync-note")) $("sync-note").textContent = text;
+  if ($("sync-note-wait")) $("sync-note-wait").textContent = text;
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      data.calc = Number(parsed.calc) || 0;
+      data.func = Number(parsed.func) || 0;
+      data.geom = Number(parsed.geom) || 0;
+      data.users = parsed.users || {};
+      data.online = parsed.online || {};
+      data.avatars = parsed.avatars || {};
+    }
+  } catch (e) {}
+}
+
+function saveLocal() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+
+function pushCloudUpdates(updates) {
+  if (!cloudEnabled || !fbBridge) return;
+  try {
+    const r = fbBridge.ref(fbBridge.db, ROOM_PATH);
+    fbBridge.update(r, updates);
+  } catch (e) {}
+}
+
+function initFirebaseIfConfigured() {
+  if (!FB_CONFIG.databaseURL || !FB_CONFIG.apiKey) {
+    cloudEnabled = false;
+    updateSyncStatus("共有モード: ローカル保存（Firebase未設定・同一ブラウザ/別タブ間で反映）");
+    return;
+  }
+
+  const sdkUrl = "https://www.gstatic." + "com/firebasejs/10.12.2/firebase-app.js";
+  const dbUrl = "https://www.gstatic." + "com/firebasejs/10.12.2/firebase-database.js";
+
+  const loaderCode =
+    "try {" +
+    "import { initializeApp } from '" + sdkUrl + "';" +
+    "import { getDatabase, ref, update, runTransaction, onValue } from '" + dbUrl + "';" +
+    "const cfg = " + JSON.stringify(FB_CONFIG) + ";" +
+    "const app = initializeApp(cfg);" +
+    "const db = getDatabase(app);" +
+    "window.__fbBridge = { db: db, ref: ref, update: update, runTransaction: runTransaction, onValue: onValue };" +
+    "window.dispatchEvent(new Event('fb-ready'));" +
+    "} catch (e) { window.dispatchEvent(new Event('fb-err')); }";
+
+  window.addEventListener("fb-err", function() {
+    cloudEnabled = false;
+    updateSyncStatus("共有モード: Firebase接続失敗（ローカル保存で動作中）");
+  });
+
+  window.addEventListener("fb-ready", function() {
+    if (!window.__fbBridge) return;
+    fbBridge = window.__fbBridge;
+    cloudEnabled = true;
+    updateSyncStatus("共有モード: リアルタイム同期中（Firebase接続済み）");
+
+    const r = fbBridge.ref(fbBridge.db, ROOM_PATH);
+    fbBridge.onValue(r, function(snap) {
+      const val = snap.val();
+      if (val) {
+        data.calc = Number(val.calc) || 0;
+        data.func = Number(val.func) || 0;
+        data.geom = Number(val.geom) || 0;
+        data.users = val.users || {};
+        data.online = val.online || {};
+        data.avatars = val.avatars || {};
+        saveLocal();
+        if (me) {
+          const mk = sanitizeKey(me);
+          if (data.avatars[mk]) {
+            myAv = data.avatars[mk];
+            try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+          }
+          refreshMyUI();
+          renderMain();
+          renderOnline();
+        }
+      } else if (me) {
+        heartbeat();
+      }
+    });
+
+    if (me) heartbeat();
+  });
+
+  const sc = document.createElement("script");
+  sc.type = "module";
+  sc.textContent = loaderCode;
+  document.body.appendChild(sc);
+}
+
+function pad2(n) {
+  return n < 10 ? "0" + n : String(n);
+}
+
+function formatRemain(ms) {
+  if (ms < 0) ms = 0;
+  const totalSec = Math.floor(ms / 1000);
+  const d = Math.floor(totalSec / 86400);
+  const h = Math.floor((totalSec % 86400) / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (d > 0) {
+    return d + "日 " + pad2(h) + "時間 " + pad2(m) + "分 " + pad2(s) + "秒";
+  }
+  return pad2(h) + "時間 " + pad2(m) + "分 " + pad2(s) + "秒";
+}
+
+window.openMembers = function() {
+  renderOnline();
+  $("modal-members").classList.add("open");
+};
+
+window.closeMembers = function() {
+  $("modal-members").classList.remove("open");
+};
+
+window.openRename = function() {
+  if (!me) return;
+  $("in-rename").value = me;
+  $("rename-err").textContent = "";
+  $("modal-rename").classList.add("open");
+  setTimeout(function() { $("in-rename").focus(); }, 50);
+};
+
+window.closeRename = function() {
+  $("modal-rename").classList.remove("open");
+};
+
+window.saveRename = function() {
+  if (!me) return;
+  const nextName = $("in-rename").value.trim();
+  if (!nextName) {
+    $("rename-err").textContent = "ニックネームを入力してください。";
+    return;
+  }
+  if (nextName === me) {
+    closeRename();
+    return;
+  }
+  const oldKey = sanitizeKey(me);
+  const nextKey = sanitizeKey(nextName);
+  if ((nextKey in data.users) && nextKey !== oldKey) {
+    $("rename-err").textContent = "そのニックネームは既に使われています。";
+    return;
+  }
+
+  const oldPt = Number(data.users[oldKey]) || 0;
+  const oldAv = data.avatars[oldKey] || myAv || "";
+  const now = Date.now();
+
+  if (oldKey in data.users) delete data.users[oldKey];
+  if (oldKey in data.avatars) delete data.avatars[oldKey];
+  if (oldKey in data.online) delete data.online[oldKey];
+
+  me = nextName;
+  localStorage.setItem("m26_name", me);
+  data.users[nextKey] = oldPt;
+  data.online[nextKey] = now;
+  if (oldAv) {
+    myAv = oldAv;
+    data.avatars[nextKey] = oldAv;
+    try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+  }
+
+  saveLocal();
+
+  const ups = {};
+  ups["users/" + oldKey] = null;
+  ups["avatars/" + oldKey] = null;
+  ups["online/" + oldKey] = null;
+  ups["users/" + nextKey] = oldPt;
+  ups["online/" + nextKey] = now;
+  if (oldAv) ups["avatars/" + nextKey] = oldAv;
+  pushCloudUpdates(ups);
+
+  refreshMyUI();
+  renderMain();
+  renderOnline();
+  closeRename();
+};
 
 const cols = ["#3498db","#9b59b6","#e67e22","#16a085","#e74c3c","#2c3e50","#f39c12","#8e44ad"];
 function getCol(n) {
@@ -104,7 +412,7 @@ function getCol(n) {
 }
 
 function makeAv(name, url, cls) {
-  if (url && url.startsWith("data:image/")) {
+  if (url && url.indexOf("data:image/") === 0) {
     const img = document.createElement("img");
     img.src = url;
     img.className = "av " + (cls || "");
@@ -118,230 +426,391 @@ function makeAv(name, url, cls) {
 }
 
 function showPrev(url) {
-  if (!url) return;
-  const p = $("av-prev");
-  p.innerHTML = "";
-  const img = document.createElement("img");
-  img.src = url;
-  img.style.cssText = "width:100%;height:100%;border-radius:50%;object-fit:cover";
-  p.appendChild(img);
-}
-if (myAv) showPrev(myAv);
-
-function drawMyAv() {
-  const url = myAv || (data.avatars && data.avatars[me]) || "";
-  document.querySelectorAll(".my-av").forEach(el => {
-    el.innerHTML = "";
-    el.appendChild(makeAv(me, url, ""));
-  });
+  const prev = $("av-prev");
+  prev.innerHTML = "";
+  if (url && url.indexOf("data:image/") === 0) {
+    const img = document.createElement("img");
+    img.src = url;
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.objectFit = "cover";
+    prev.appendChild(img);
+  } else {
+    prev.textContent = "👤";
+  }
 }
 
-window.pickAv = () => $("av-file").click();
+function refreshMyUI() {
+  const names = document.getElementsByClassName("u-name");
+  for (let i = 0; i < names.length; i++) {
+    names[i].textContent = me;
+  }
+  const avs = document.getElementsByClassName("my-av");
+  for (let i = 0; i < avs.length; i++) {
+    avs[i].innerHTML = "";
+    avs[i].appendChild(makeAv(me, myAv, ""));
+  }
+}
 
-$("av-file").onchange = (e) => {
-  const f = e.target.files.item(0);
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = (ev) => {
+window.pickAv = function() {
+  $("av-file").click();
+};
+
+function compressImage(file, cb) {
+  const reader = new FileReader();
+  reader.onload = function(ev) {
     const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = 96; c.height = 96;
-      const m = Math.min(img.width, img.height);
-      c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 96, 96);
-      myAv = c.toDataURL("image/jpeg", 0.75);
-      localStorage.setItem("m26_av", myAv);
-      showPrev(myAv);
-      drawMyAv();
-      if (me) {
-        if (!data.avatars) data.avatars = {};
-        data.avatars[me] = myAv;
-        renderOnline();
-        render();
-        if (fbRef && fbMod) {
-          fbMod.updateDoc(fbRef, { ["avatars." + me]: myAv, ["online." + me]: Date.now() }).catch(() => {});
-        }
+    img.onload = function() {
+      const size = 96;
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      try {
+        cb(canvas.toDataURL("image/jpeg", 0.72));
+      } catch (e) {
+        cb("");
       }
     };
+    img.onerror = function() { cb(""); };
     img.src = ev.target.result;
   };
-  r.readAsDataURL(f);
-  e.target.value = "";
-};
-
-function fmt(ms) {
-  if (ms < 0) ms = 0;
-  const d = Math.floor(ms / 86400000);
-  const h = String(Math.floor((ms / 3600000) % 24)).padStart(2, "0");
-  const m = String(Math.floor((ms / 60000) % 60)).padStart(2, "0");
-  const s = String(Math.floor((ms / 1000) % 60)).padStart(2, "0");
-  return d + "日 " + h + "時間 " + m + "分 " + s + "秒";
+  reader.readAsDataURL(file);
 }
 
-function tick() {
-  if (!me) return;
-  const now = Date.now();
-  if (now < T_START) {
-    $("scr-wait").style.display = "block";
-    $("scr-main").style.display = "none";
-    $("timer").textContent = fmt(T_START - now);
-  } else if (now < T_END) {
-    $("scr-wait").style.display = "none";
-    $("scr-main").style.display = "block";
-    $("end-bar").textContent = "終了まであと: " + fmt(T_END - now);
-  } else {
-    ended = true;
-    $("scr-wait").style.display = "none";
-    $("scr-main").style.display = "block";
-    $("end-bar").textContent = "🎍 終了しました！ 🎍";
-    document.querySelectorAll(".act").forEach(b => b.disabled = true);
-    render();
-  }
-  renderOnline();
-}
-
-setInterval(tick, 500);
-window.addEventListener("focus", tick);
-window.addEventListener("pageshow", tick);
-document.addEventListener("visibilitychange", tick);
-
-async function initFirebase() {
-  try {
-    const base = "https://www.gstatic." + "com/firebasejs/10.12.2/";
-    const appMod = await import(base + "firebase-app.js");
-    
-    fbMod = await import(base + "firebase-firestore.js");
-    const app = appMod.initializeApp({
-      apiKey: "AIzaSyD8hF_mLbDy" + "qkzPf5CFnIWQsAOv4t06jo0",
-      authDomain: "math-challenge-2026-1157e" + ".firebaseapp.com",
-      projectId: "math-challenge-2026-1157e",
-      storageBucket: "math-challenge-2026-1157e.firebasestorage.app",
-      messagingSenderId: "482091822630",
-      appId: "1:482091822630:web:2e67996801f7979c44c0e7"
-    });
-    fbDb = fbMod.getFirestore(app);
-    fbRef = fbMod.doc(fbDb, "challenge", "math2026_v2");
-    fbMod.onSnapshot(fbRef, (snap) => {
-      if (snap.exists()) {
-        data = snap.data();
-        drawMyAv();
-        render();
-        renderOnline();
-      } else {
-        const initObj = { calc: 0, func: 0, geom: 0, users: {}, online: { [me]: Date.now() }, avatars: {} };
-        if (myAv) initObj.avatars[me] = myAv;
-        fbMod.setDoc(fbRef, initObj);
-      }
-    });
-    ping();
-    setInterval(ping, 15000);
-  } catch (e) {
-    console.error("FB Error:", e);
-  }
-}
-
-function ping() {
-  if (!me || !fbRef || !fbMod) return;
-  const p = { ["online." + me]: Date.now() };
-  if (myAv) p["avatars." + me] = myAv;
-  fbMod.updateDoc(fbRef, p).catch(() => {});
-}
-
-function start() {
-  document.querySelectorAll(".u-name").forEach(e => e.textContent = me);
-  drawMyAv();
-  $("scr-login").style.display = "none";
-  tick();
-  initFirebase();
-}
-
-$("btn-in").onclick = () => {
-  const n = $("in-name").value.trim().replace(/[.$/#\[\]]/g, "_");
-  const p = $("in-pass").value.trim();
-  if (!n) { $("err").textContent = "名前を入力してください"; return; }
-  if (p !== PASS) { $("err").textContent = "合言葉が違います"; return; }
-  me = n;
-  localStorage.setItem("m26_name", me);
-  localStorage.setItem("m26_ok", PASS);
-  start();
-};
-
-if (localStorage.getItem("m26_ok") === PASS && me) start();
-
-window.add = (cat, v) => {
-  if (ended || !fbRef || !fbMod) return;
-  if (v < 0 && (data[cat] || 0) <= 0) return;
-  if (v < 0 && !confirm("1つ戻しますか？")) return;
-  fbMod.updateDoc(fbRef, {
-    [cat]: fbMod.increment(v),
-    ["users." + me]: fbMod.increment(v),
-    ["online." + me]: Date.now()
+$("av-file").addEventListener("change", function(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  compressImage(file, function(dataUrl) {
+    if (!dataUrl) return;
+    myAv = dataUrl;
+    try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+    showPrev(myAv);
+    if (me) {
+      const mk = sanitizeKey(me);
+      data.avatars[mk] = myAv;
+      saveLocal();
+      const ups = {};
+      ups["avatars/" + mk] = myAv;
+      pushCloudUpdates(ups);
+      refreshMyUI();
+      renderOnline();
+      renderMain();
+    }
   });
-};
+  e.target.value = "";
+});
+
+function heartbeat() {
+  if (!me) return;
+  const mk = sanitizeKey(me);
+  const now = Date.now();
+  data.online[mk] = now;
+  if (typeof data.users[mk] !== "number") data.users[mk] = 0;
+  if (myAv) data.avatars[mk] = myAv;
+  saveLocal();
+
+  const ups = {};
+  ups["online/" + mk] = now;
+  if (myAv) ups["avatars/" + mk] = myAv;
+  pushCloudUpdates(ups);
+}
+
+function getTotal() {
+  return (Number(data.calc) || 0) + (Number(data.func) || 0) + (Number(data.geom) || 0);
+}
 
 function renderOnline() {
   const now = Date.now();
-  const on = data.online || {};
-  const avs = data.avatars || {};
-  const list = Object.keys(on).filter(k => (now - on[k]) < 45000);
-  if (me && !list.includes(me)) list.unshift(me);
-  document.querySelectorAll(".o-num").forEach(e => e.textContent = list.length);
-  document.querySelectorAll(".o-list").forEach(box => {
-    box.innerHTML = "";
-    list.forEach(k => {
-      const isMe = k === me;
+  const mk = sanitizeKey(me);
+  const onlineNames = [];
+  const offlineNames = [];
+  const seen = {};
+
+  const onKeys = Object.keys(data.online || {});
+  for (let i = 0; i < onKeys.length; i++) {
+    const n = onKeys[i];
+    if (now - data.online[n] < ONLINE_TTL) {
+      onlineNames.push(n);
+      seen[n] = true;
+    }
+  }
+  if (mk && !seen[mk]) {
+    onlineNames.push(mk);
+    seen[mk] = true;
+  }
+
+  const uKeys = Object.keys(data.users || {});
+  for (let i = 0; i < uKeys.length; i++) {
+    const n = uKeys[i];
+    if (!seen[n] && (Number(data.users[n]) || 0) >= 1) {
+      offlineNames.push(n);
+    }
+  }
+
+  const totalPeople = onlineNames.length + offlineNames.length;
+  $("m-badge").textContent = String(totalPeople);
+  $("m-total").textContent = String(totalPeople);
+  $("on-num").textContent = String(onlineNames.length);
+  $("off-num").textContent = String(offlineNames.length);
+
+  const onList = $("on-list");
+  onList.innerHTML = "";
+  for (let i = 0; i < onlineNames.length; i++) {
+    const n = onlineNames[i];
+    const isMe = n === mk;
+    const tag = document.createElement("span");
+    tag.className = "tag" + (isMe ? " me" : "");
+    tag.appendChild(makeAv(n, data.avatars[n] || (isMe ? myAv : ""), "av-sm"));
+    const dot = document.createElement("span");
+    dot.className = "dot-on";
+    tag.appendChild(dot);
+    const txt = document.createElement("span");
+    const pt = Number(data.users[n]) || 0;
+    txt.textContent = (isMe ? me + " (自分)" : n) + " " + pt + "問";
+    tag.appendChild(txt);
+    onList.appendChild(tag);
+  }
+
+  const offWrap = $("off-wrap");
+  const offList = $("off-list");
+  offList.innerHTML = "";
+  if (offlineNames.length > 0) {
+    offWrap.style.display = "block";
+    for (let i = 0; i < offlineNames.length; i++) {
+      const n = offlineNames[i];
       const tag = document.createElement("span");
-      tag.className = isMe ? "tag me" : "tag";
-      tag.appendChild(makeAv(k, isMe ? (myAv || avs[k]) : avs[k], "av-sm"));
-      const tx = document.createElement("span");
-      tx.textContent = isMe ? k + "(自分)" : k;
-      tag.appendChild(tx);
-      box.appendChild(tag);
-    });
-  });
+      tag.className = "tag off";
+      tag.appendChild(makeAv(n, data.avatars[n] || "", "av-sm"));
+      const dot = document.createElement("span");
+      dot.className = "dot-off";
+      tag.appendChild(dot);
+      const txt = document.createElement("span");
+      txt.textContent = n + " " + (Number(data.users[n]) || 0) + "問";
+      tag.appendChild(txt);
+      offList.appendChild(tag);
+    }
+  } else {
+    offWrap.style.display = "none";
+  }
 }
 
-function render() {
-  const c = data.calc || 0, f = data.func || 0, g = data.geom || 0;
-  const sum = c + f + g;
-  const rem = Math.max(0, GOAL - sum);
-  const clear = sum >= GOAL;
-  const avs = data.avatars || {};
-  $("my-pt").textContent = Math.max(0, (data.users && data.users[me]) || 0);
-  $("c-pt").textContent = c;
-  $("f-pt").textContent = f;
-  $("g-pt").textContent = g;
-  $("count").textContent = clear ? "🎉2026問達成！🎉" : rem;
-  const pct = Math.min(100, (sum / GOAL) * 100).toFixed(1);
-  $("bar").style.width = pct + "%";
-  $("stat").textContent = sum + " / " + GOAL + "問 (" + pct + "%)";
-
-  if (clear || ended) {
-    $("r-title").textContent = "🏆 最終結果発表！";
-    $("r-lock").style.display = "none";
-    $("r-list").style.display = "block";
-    const u = data.users || {};
-    const keys = Object.keys(u).filter(k => u[k] > 0).sort((a, b) => u[b] - u[a]);
-    const rList = $("r-list");
-    rList.innerHTML = "";
-    keys.forEach((k, i) => {
-      const li = document.createElement("li");
-      const left = document.createElement("span");
-      left.className = "r-left";
-      const rankTxt = document.createElement("span");
-      rankTxt.textContent = (i + 1) + "位";
-      left.appendChild(rankTxt);
-      left.appendChild(makeAv(k, k === me ? (myAv || avs[k]) : avs[k], ""));
-      const nameTxt = document.createElement("span");
-      nameTxt.textContent = k;
-      left.appendChild(nameTxt);
-      const ptTxt = document.createElement("b");
-      ptTxt.textContent = u[k] + "問";
-      li.appendChild(left);
-      li.appendChild(ptTxt);
-      rList.appendChild(li);
-    });
+function renderRank() {
+  const list = $("r-list");
+  list.innerHTML = "";
+  const arr = [];
+  const mk = sanitizeKey(me);
+  const keys = Object.keys(data.users || {});
+  for (let i = 0; i < keys.length; i++) {
+    const n = keys[i];
+    arr.push({ key: n, name: n === mk ? me : n, pt: Number(data.users[n]) || 0 });
   }
+  arr.sort(function(a, b) { return b.pt - a.pt; });
+  if (arr.length === 0) {
+    const li = document.createElement("li");
+    li.textContent = "記録がありません";
+    list.appendChild(li);
+    return;
+  }
+  for (let i = 0; i < arr.length; i++) {
+    const item = arr[i];
+    const li = document.createElement("li");
+    const left = document.createElement("div");
+    left.className = "r-left";
+    const rNum = document.createElement("b");
+    rNum.textContent = (i + 1) + "位";
+    left.appendChild(rNum);
+    left.appendChild(makeAv(item.name, data.avatars[item.key] || (item.key === mk ? myAv : ""), "av-sm"));
+    const nm = document.createElement("span");
+    nm.textContent = item.name;
+    left.appendChild(nm);
+    const right = document.createElement("b");
+    right.textContent = item.pt + "問";
+    li.appendChild(left);
+    li.appendChild(right);
+    list.appendChild(li);
+  }
+}
+
+function renderMain() {
+  const total = getTotal();
+  const remain = Math.max(0, GOAL - total);
+  const pct = Math.min(100, Math.floor((total / GOAL) * 100));
+  const mk = sanitizeKey(me);
+
+  $("count").textContent = String(remain);
+  $("bar").style.width = pct + "%";
+  $("stat").textContent = total + " / " + GOAL + "問 (" + pct + "%)";
+  $("c-pt").textContent = String(Number(data.calc) || 0);
+  $("f-pt").textContent = String(Number(data.func) || 0);
+  $("g-pt").textContent = String(Number(data.geom) || 0);
+  $("my-pt").textContent = String(Number(data.users[mk]) || 0);
+
+  const reached = total >= GOAL;
+  if (ended || reached) {
+    $("solve-area").style.display = "none";
+    $("rank-box").style.display = "block";
+    renderRank();
+  } else {
+    $("solve-area").style.display = "block";
+    $("rank-box").style.display = "none";
+  }
+}
+
+window.add = function(type, delta) {
+  if (!me || ended) return;
+  const now = Date.now();
+  if (now < T_START || now >= T_END) {
+    tick();
+    return;
+  }
+  const mk = sanitizeKey(me);
+  const curCat = Number(data[type]) || 0;
+  const curUser = Number(data.users[mk]) || 0;
+  if (delta < 0 && (curCat <= 0 || curUser <= 0)) return;
+
+  if (cloudEnabled && fbBridge) {
+    const catRef = fbBridge.ref(fbBridge.db, ROOM_PATH + "/" + type);
+    const userRef = fbBridge.ref(fbBridge.db, ROOM_PATH + "/users/" + mk);
+    fbBridge.runTransaction(catRef, function(cur) {
+      const v = Number(cur) || 0;
+      return Math.max(0, v + delta);
+    });
+    fbBridge.runTransaction(userRef, function(cur) {
+      const v = Number(cur) || 0;
+      return Math.max(0, v + delta);
+    });
+    const ups = {};
+    ups["online/" + mk] = now;
+    pushCloudUpdates(ups);
+  } else {
+    data[type] = Math.max(0, curCat + delta);
+    data.users[mk] = Math.max(0, curUser + delta);
+    data.online[mk] = now;
+    saveLocal();
+    renderMain();
+    renderOnline();
+  }
+};
+
+function showScreen(name) {
+  $("scr-login").style.display = name === "login" ? "block" : "none";
+  $("scr-wait").style.display = name === "wait" ? "block" : "none";
+  $("scr-main").style.display = name === "main" ? "block" : "none";
+  $("btn-members").style.display = name === "login" ? "none" : "flex";
+}
+
+function tick() {
+  if (!me) {
+    showScreen("login");
+    return;
+  }
+  const now = Date.now();
+  if (now < T_START) {
+    ended = false;
+    showScreen("wait");
+    $("timer").textContent = formatRemain(T_START - now);
+  } else if (now < T_END) {
+    ended = false;
+    showScreen("main");
+    $("end-bar").textContent = "終了まであと: " + formatRemain(T_END - now);
+    renderMain();
+  } else {
+    ended = true;
+    showScreen("main");
+    $("end-bar").textContent = "チャレンジ終了！お疲れさまでした！";
+    renderMain();
+  }
+}
+
+function startLoops() {
+  if (timerId) clearInterval(timerId);
+  if (hbId) clearInterval(hbId);
+  timerId = setInterval(tick, 1000);
+  hbId = setInterval(function() {
+    heartbeat();
+    renderOnline();
+  }, 20000);
+}
+
+function enterApp() {
+  refreshMyUI();
+  heartbeat();
+  tick();
+  renderOnline();
+  startLoops();
+}
+
+$("btn-in").addEventListener("click", function() {
+  const name = $("in-name").value.trim();
+  const pass = $("in-pass").value;
+  if (!name) {
+    $("err").textContent = "ニックネームを入力してください。";
+    return;
+  }
+  if (pass !== PASS) {
+    $("err").textContent = "合言葉が違います。";
+    return;
+  }
+  $("err").textContent = "";
+  me = name;
+  const mk = sanitizeKey(me);
+  localStorage.setItem("m26_name", me);
+  if (myAv) {
+    localStorage.setItem("m26_av", myAv);
+    data.avatars[mk] = myAv;
+  }
+  if (typeof data.users[mk] !== "number") data.users[mk] = 0;
+  saveLocal();
+
+  const ups = {};
+  ups["online/" + mk] = Date.now();
+  if (myAv) ups["avatars/" + mk] = myAv;
+  pushCloudUpdates(ups);
+
+  enterApp();
+});
+
+window.addEventListener("storage", function(ev) {
+  if (ev.key === STORE_KEY && me) {
+    loadLocal();
+    const mk = sanitizeKey(me);
+    if (data.avatars[mk]) {
+      myAv = data.avatars[mk];
+      try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+    }
+    refreshMyUI();
+    renderMain();
+    renderOnline();
+  }
+});
+
+function onResume() {
+  loadLocal();
+  if (me) {
+    heartbeat();
+    tick();
+    renderOnline();
+    startLoops();
+  }
+}
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden) onResume();
+});
+window.addEventListener("focus", onResume);
+
+loadLocal();
+if (myAv) showPrev(myAv);
+initFirebaseIfConfigured();
+if (me) {
+  $("in-name").value = me;
+  enterApp();
+} else {
+  showScreen("login");
 }
 </script>
 </body>
