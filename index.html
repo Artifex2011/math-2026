@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数学チャレンジ 2026（テスト）</title>
+<title>数学チャレンジ 2026</title>
 <style>
   body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px;margin:0}
   .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1);position:relative;padding-bottom:36px}
@@ -145,7 +145,7 @@
     </div>
     <p style="color:#666">開始まであと…</p>
     <div id="timer">0日 00時間 00分 00秒</div>
-    <p style="font-size:12px;color:#888">テスト開始: 12月26日 19:50</p>
+    <p style="font-size:12px;color:#888">12月31日 13:11 開始 〜 1月1日 0:00 終了</p>
     <div class="sync-note" id="sync-note-wait">Firestore接続を確認中...</div>
   </div>
 
@@ -169,8 +169,8 @@
 
       <div class="row sp-row" id="sp-row">
         <div style="text-align:left">
-          <b>[スペシャルゾーン]</b><br>
-          <span id="sp-sub" style="font-size:11px;color:#64748b">19:50より1分挑戦・1分解説で10問テスト</span>
+          <b>[スペシャル問題]</b><br>
+          <span id="sp-sub" style="font-size:11px;color:#64748b">13:30より1時間ごと公開</span>
         </div>
         <div>
           <button type="button" id="btn-sp" class="b-sp" onclick="toggleSpecial()">開く</button>
@@ -219,22 +219,19 @@
   </div>
 </div>
 
-<div class="ver">Ver.3-TEST</div>
+<div class="ver">Ver.3</div>
 
 <script>
 const PASS = "kotoshihariajyuuhuetane";
-/* テスト設定: 2026年12月26日 19:50 開始 */
-const T_START = new Date("2026-12-26T19:50:00+09:00").getTime();
+const T_START = new Date("2026-12-31T13:11:00+09:00").getTime();
 const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
-const SP_FIRST = new Date("2026-12-26T19:50:00+09:00").getTime();
-/* 1分挑戦 + 1分正解/解説表示 = 1問あたり2分(120秒) */
-const SP_LIMIT_MS = 60 * 1000;
-const SP_REVIEW_MS = 60 * 1000;
-const SP_STEP_MS = SP_LIMIT_MS + SP_REVIEW_MS;
+const SP_FIRST = new Date("2026-12-31T13:30:00+09:00").getTime();
+const SP_STEP_MS = 60 * 60 * 1000;
+const SP_LIMIT_MS = 50 * 60 * 1000;
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
-const STORE_KEY = "m26_fs_v3_test";
-const DOC_ID = "test_v3";
+const STORE_KEY = "m26_fs_v3";
+const DOC_ID = "main";
 const $ = function(id) { return document.getElementById(id); };
 
 const FB_CONFIG = {
@@ -427,7 +424,7 @@ function pushFirestoreMerge(payload) {
 function startFirestoreListener() {
   if (!fsBridge) return;
   cloudEnabled = true;
-  updateSyncStatus("Firestoreリアルタイム共有中（テスト）");
+  updateSyncStatus("Firestoreリアルタイム共有中");
 
   const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
   fsBridge.onSnapshot(dRef, function(snap) {
@@ -498,14 +495,14 @@ function formatRemain(ms) {
 function getActiveSpecialIndex(now) {
   if (now < SP_FIRST) return -1;
   const idx = Math.floor((now - SP_FIRST) / SP_STEP_MS);
-  if (idx >= SPECIALS.length) return -2;
+  if (idx >= SPECIALS.length) return SPECIALS.length - 1;
   return idx;
 }
 
 window.toggleSpecial = function() {
   const now = Date.now();
   const idx = getActiveSpecialIndex(now);
-  if (idx === -1) return;
+  if (idx < 0) return;
   spOpen = !spOpen;
   renderSpecial(true);
 };
@@ -576,9 +573,9 @@ function renderSpecial(forceRebuild) {
   }
   lastSpIndex = idx;
 
-  if (idx === -1) {
+  if (idx < 0) {
     const waitMs = SP_FIRST - now;
-    sub.textContent = "19:50 開始（あと " + formatRemain(waitMs) + "）";
+    sub.textContent = "13:30 開始（あと " + formatRemain(waitMs) + "）";
     btn.textContent = "準備中";
     btn.className = "b-sp-off";
     btn.disabled = true;
@@ -588,51 +585,24 @@ function renderSpecial(forceRebuild) {
     return;
   }
 
-  if (idx === -2) {
-    sub.textContent = "テスト全10問のサイクル終了";
-    btn.disabled = false;
-    btn.className = "b-sp";
-    btn.textContent = spOpen ? "閉じる" : "確認する";
-    if (!spOpen) {
-      panel.classList.remove("open");
-      return;
-    }
-    panel.classList.add("open");
-    if (forceRebuild || lastSpRenderKey !== "done_all") {
-      lastSpRenderKey = "done_all";
-      panel.innerHTML = "<div class='sp-q'>全10問（1分挑戦・1分解説）のテストサイクルが終了しました。</div>";
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.className = "sp-close";
-      closeBtn.textContent = "閉じる";
-      closeBtn.onclick = function() {
-        spOpen = false;
-        renderSpecial(true);
-      };
-      panel.appendChild(closeBtn);
-    }
-    return;
-  }
-
   const sp = SPECIALS[idx];
   const startMs = SP_FIRST + idx * SP_STEP_MS;
-  const phaseEndMs = startMs + SP_LIMIT_MS;
-  const cycleEndMs = startMs + SP_STEP_MS;
-  const isInChallenge = now < phaseEndMs;
-  const remainPhaseMs = Math.max(0, (isInChallenge ? phaseEndMs : cycleEndMs) - now);
+  const remainMs = Math.max(0, (startMs + SP_LIMIT_MS) - now);
   const key = "q" + sp.id;
   const state = (data.sp && data.sp[key]) ? data.sp[key] : null;
   const isAnswered = !!(state && state.answered);
-  const showAnswerPhase = isAnswered || !isInChallenge;
+  const isTimeout = !isAnswered && remainMs <= 0;
 
   btn.disabled = false;
   btn.className = "b-sp";
   btn.textContent = spOpen ? "閉じる" : ("第" + sp.id + "問を開く");
 
-  if (!showAnswerPhase) {
-    sub.textContent = "第" + sp.id + "問 挑戦中（残り " + formatRemain(remainPhaseMs) + "）";
+  if (isAnswered) {
+    sub.textContent = "第" + sp.id + "問：終了（" + (state.correct ? "正解 -100問" : "不正解") + "）";
+  } else if (isTimeout) {
+    sub.textContent = "第" + sp.id + "問：制限時間終了";
   } else {
-    sub.textContent = "第" + sp.id + "問 正解・解説中（次まで " + formatRemain(remainPhaseMs) + "）";
+    sub.textContent = "第" + sp.id + "問 公開中（残り " + formatRemain(remainMs) + "）";
   }
 
   if (!spOpen) {
@@ -641,13 +611,11 @@ function renderSpecial(forceRebuild) {
   }
   panel.classList.add("open");
 
-  const renderKey = idx + "_" + (showAnswerPhase ? ("ans_" + (isAnswered ? (state.by + "_" + state.choice) : "time")) : "q");
+  const renderKey = idx + "_" + (isAnswered ? ("a_" + state.by + "_" + state.choice) : (isTimeout ? "to" : "live"));
   if (!forceRebuild && lastSpRenderKey === renderKey) {
     const tEl = $("sp-timer-val");
-    if (tEl) {
-      tEl.textContent = !showAnswerPhase
-        ? ("挑戦時間 残り: " + formatRemain(remainPhaseMs))
-        : ("正解・解説表示 残り: " + formatRemain(remainPhaseMs));
+    if (tEl && !isAnswered && !isTimeout) {
+      tEl.textContent = "制限時間 残り: " + formatRemain(remainMs);
     }
     return;
   }
@@ -660,7 +628,7 @@ function renderSpecial(forceRebuild) {
   const titleWrap = document.createElement("div");
   const title = document.createElement("span");
   title.className = "sp-title";
-  title.textContent = "スペシャル第" + sp.id + "問（テスト）";
+  title.textContent = "スペシャル問題 第" + sp.id + "問";
   const cat = document.createElement("span");
   cat.className = "sp-cat";
   cat.textContent = sp.cat;
@@ -669,13 +637,13 @@ function renderSpecial(forceRebuild) {
   head.appendChild(titleWrap);
   panel.appendChild(head);
 
-  const tEl = document.createElement("div");
-  tEl.id = "sp-timer-val";
-  tEl.className = "sp-timer";
-  tEl.textContent = !showAnswerPhase
-    ? ("挑戦時間 残り: " + formatRemain(remainPhaseMs))
-    : ("正解・解説表示 残り: " + formatRemain(remainPhaseMs));
-  panel.appendChild(tEl);
+  if (!isAnswered && !isTimeout) {
+    const tEl = document.createElement("div");
+    tEl.id = "sp-timer-val";
+    tEl.className = "sp-timer";
+    tEl.textContent = "制限時間 残り: " + formatRemain(remainMs);
+    panel.appendChild(tEl);
+  }
 
   const qEl = document.createElement("div");
   qEl.className = "sp-q";
@@ -686,7 +654,7 @@ function renderSpecial(forceRebuild) {
   }
   panel.appendChild(qEl);
 
-  if (!showAnswerPhase) {
+  if (!isAnswered && !isTimeout) {
     const optsWrap = document.createElement("div");
     optsWrap.className = "sp-opts";
     for (let i = 0; i < sp.opts.length; i++) {
@@ -711,14 +679,14 @@ function renderSpecial(forceRebuild) {
       if (state.correct) {
         msg.textContent = state.by + " さんが正解しました！（全体の残り問題数が100問減りました）";
       } else {
-        msg.textContent = state.by + " さんが解答しましたが不正解でした。今回のスペシャルチャレンジは終了です。";
+        msg.textContent = state.by + " さんが解答しましたが不正解でした。今回のスペシャル問題は終了です。";
       }
       res.appendChild(msg);
     } else {
       res.className = "sp-res to";
       const msg = document.createElement("div");
       msg.style.fontWeight = "700";
-      msg.textContent = "1分の挑戦時間が終了しました。正解と解説を表示します。";
+      msg.textContent = "制限時間（50分）が終了しました。";
       res.appendChild(msg);
     }
 
@@ -1095,7 +1063,7 @@ function renderMain() {
 
   if (bonus > 0) {
     $("bonus-note").style.display = "block";
-    $("bonus-note").textContent = "スペシャル正解ボーナス: -" + bonus + "問";
+    $("bonus-note").textContent = "スペシャル問題正解ボーナス: -" + bonus + "問";
   } else {
     $("bonus-note").style.display = "none";
   }
