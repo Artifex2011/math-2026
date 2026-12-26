@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数学チャレンジ 2026</title>
+<title>数学チャレンジ 2026（テスト）</title>
 <style>
   body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px;margin:0}
   .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1);position:relative;padding-bottom:36px}
@@ -70,8 +70,38 @@
   button{border:none;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;color:#fff}
   .b-login{background:#2ecc71;font-size:16px;padding:12px 24px;margin-top:10px}
   .b-c{background:#3498db}.b-f{background:#9b59b6}.b-g{background:#e67e22}
+  .b-sp{background:linear-gradient(135deg,#e74c3c,#d35400);box-shadow:0 2px 6px rgba(231,76,60,.3)}
+  .b-sp-off{background:#94a3b8;cursor:default}
   .b-u{background:#e0e6ed;color:#333;font-size:12px;margin-left:5px}
   .b-save{background:#2980b9;padding:9px 16px;margin-top:10px}
+
+  .sp-row{border-color:#f5c6cb;background:#fff8f6}
+  .sp-panel{
+    display:none;text-align:left;background:#fffaf5;
+    border:2px solid #f0ad4e;border-radius:10px;
+    padding:14px;margin-top:10px;
+  }
+  .sp-panel.open{display:block}
+  .sp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid #f5deb3;padding-bottom:8px}
+  .sp-title{font-weight:700;font-size:14px;color:#c0392b}
+  .sp-cat{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;margin-left:6px}
+  .sp-timer{font-size:12px;font-weight:700;color:#d35400;background:#fff;border:1px solid #f5c6cb;padding:4px 8px;border-radius:8px;margin-bottom:10px;display:inline-block}
+  .sp-q{font-size:14px;line-height:1.6;color:#2c3e50;margin:8px 0 12px}
+  .sp-opts{display:grid;grid-template-columns:1fr;gap:8px}
+  .sp-opt{
+    width:100%;text-align:left;background:#fff;color:#2c3e50;
+    border:2px solid #cbd5e1;padding:10px 12px;border-radius:8px;
+    font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .sp-opt:hover{border-color:#e67e22;background:#fff8f0}
+  .sp-opt:disabled{opacity:.65;cursor:default}
+  .sp-res{margin-top:10px;padding:12px;border-radius:8px;font-size:13px;line-height:1.6}
+  .sp-res.ok{background:#dcfce7;border:1px solid #22c55e;color:#14532d}
+  .sp-res.ng{background:#fee2e2;border:1px solid #ef4444;color:#7f1d1d}
+  .sp-res.to{background:#f1f5f9;border:1px solid #94a3b8;color:#334155}
+  .sp-exp{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.2);font-size:13px;color:#334155}
+  .sp-close{background:#e2e8f0;color:#475569;font-size:12px;padding:6px 10px;border-radius:6px;margin-top:10px}
+
   input[type="text"],input[type="password"]{font-size:16px;padding:10px;width:80%;max-width:240px;border:2px solid #cbd5e1;border-radius:8px;text-align:center;margin:6px auto;display:block}
   .rank{margin-top:20px;background:#f8f9fa;padding:12px;border-radius:8px;text-align:left;font-size:14px;display:none}
   .rank li{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee}
@@ -88,7 +118,7 @@
 <body>
 <div class="box">
   <div class="title-area">
-    <h1>数学チャレンジ 2026問解くまで眠れません(笑)</h1>
+    <h1>数学チャレンジ 2026問解くまで眠れません</h1>
     <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
       参加者
       <span id="m-badge" class="m-badge">1</span>
@@ -115,7 +145,7 @@
     </div>
     <p style="color:#666">開始まであと…</p>
     <div id="timer">0日 00時間 00分 00秒</div>
-    <p style="font-size:12px;color:#888">12月31日 13:11 開始 〜 1月1日 0:00 終了</p>
+    <p style="font-size:12px;color:#888">テスト開始: 12月26日 19:50</p>
     <div class="sync-note" id="sync-note-wait">Firestore接続を確認中...</div>
   </div>
 
@@ -130,11 +160,24 @@
     <div id="count">2026</div>
     <div class="bar-bg"><div id="bar"></div></div>
     <div id="stat" style="font-size:13px;font-weight:700">0 / 2026問 (0%)</div>
+    <div id="bonus-note" style="font-size:12px;color:#15803d;font-weight:700;margin-top:4px;display:none"></div>
 
     <div id="solve-area">
       <div class="row"><div><b>[計算]</b> (<span id="c-pt">0</span>問)</div><div><button class="b-c act" onclick="add('calc',1)">解いた！</button><button class="b-u act" onclick="add('calc',-1)">戻す</button></div></div>
       <div class="row"><div><b>[関数]</b> (<span id="f-pt">0</span>問)</div><div><button class="b-f act" onclick="add('func',1)">解いた！</button><button class="b-u act" onclick="add('func',-1)">戻す</button></div></div>
       <div class="row"><div><b>[図形]</b> (<span id="g-pt">0</span>問)</div><div><button class="b-g act" onclick="add('geom',1)">解いた！</button><button class="b-u act" onclick="add('geom',-1)">戻す</button></div></div>
+
+      <div class="row sp-row" id="sp-row">
+        <div style="text-align:left">
+          <b>[スペシャルゾーン]</b><br>
+          <span id="sp-sub" style="font-size:11px;color:#64748b">19:50より1分挑戦・1分解説で10問テスト</span>
+        </div>
+        <div>
+          <button type="button" id="btn-sp" class="b-sp" onclick="toggleSpecial()">開く</button>
+        </div>
+      </div>
+
+      <div id="sp-panel" class="sp-panel"></div>
     </div>
 
     <div class="rank" id="rank-box">
@@ -170,25 +213,30 @@
     <div class="sec-label">[ON] オンライン（<span id="on-num">1</span>人）</div>
     <div class="online-tags" id="on-list"></div>
     <div id="off-wrap" style="display:none">
-      <div class="sec-label" style="margin-top:14px">[OFF] オフライン（<span id="off-num">0</span>人）</div>
+      <div class="sec-label" style="margin-top:14px">[OFF] オフライン・1問以上解答済み（<span id="off-num">0</span>人）</div>
       <div class="online-tags" id="off-list"></div>
     </div>
   </div>
 </div>
 
-<div class="ver">Ver.2</div>
+<div class="ver">Ver.3-TEST</div>
 
 <script>
 const PASS = "kotoshihariajyuuhuetane";
-const T_START = new Date("2026-12-31T13:11:00+09:00").getTime();
+/* テスト設定: 2026年12月26日 19:50 開始 */
+const T_START = new Date("2026-12-26T19:50:00+09:00").getTime();
 const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
+const SP_FIRST = new Date("2026-12-26T19:50:00+09:00").getTime();
+/* 1分挑戦 + 1分正解/解説表示 = 1問あたり2分(120秒) */
+const SP_LIMIT_MS = 60 * 1000;
+const SP_REVIEW_MS = 60 * 1000;
+const SP_STEP_MS = SP_LIMIT_MS + SP_REVIEW_MS;
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
-const STORE_KEY = "m26_fs_v2";
-const DOC_PATH = "math2026/main";
+const STORE_KEY = "m26_fs_v3_test";
+const DOC_ID = "test_v3";
 const $ = function(id) { return document.getElementById(id); };
 
-/* いただいたFirebase設定（Firestore用） */
 const FB_CONFIG = {
   apiKey: "AIzaSyD8hF_mLbDyqkzPf5CFnIWQsAOv4t06jo0",
   authDomain: "math-challenge-2026-1157e.firebaseapp.com",
@@ -198,14 +246,110 @@ const FB_CONFIG = {
   appId: "1:482091822630:web:2e67996801f7979c44c0e7"
 };
 
+const SPECIALS = [
+  {
+    id: 1,
+    cat: "図形・角の性質とパズルのひらめき",
+    q: "1辺の長さが等しい正方形を3つ横一列にぴったりくっつけて並べたとき、一番左の正方形の左下の頂点からそれぞれの正方形の右上の頂点へ線を引いてできる3つの角 α, β, γ について、それぞれの対角線や線分と底辺がなす3つの角の和 α + β + γ（または隣り合う角の和）として導かれる特徴的な角度は何度でしょうか？",
+    opts: ["ア. 30度", "イ. 45度", "ウ. 60度", "エ. 90度"],
+    ans: 1,
+    ansLabel: "イ（45度）",
+    exp: "正方形を3つ並べた有名な「3つの正方形の角度問題」です。合同な直角三角形を補助線として並べることで、直角二等辺三角形（45度）が作れることから、関係する角の和がぴったり 45度 になることが証明できます。"
+  },
+  {
+    id: 2,
+    cat: "数の性質・操作と不変量",
+    q: "1から10までの自然数が1つずつ書かれた10枚のカードがあります。この中から2枚のカード a, b を自由に選び、その2つの数の「和から1を引いた数（a + b - 1）」を新しくカードに書き込み、選んだ2枚を捨てます。この操作を繰り返していき、最終的にカードが場に1枚だけ残るようにします。最後に残るカードの数字はいくつになるでしょうか？",
+    opts: ["ア. 56", "イ. 45", "ウ. 46", "エ. 55"],
+    ans: 2,
+    ansLabel: "ウ（46）",
+    exp: "各カードの数字から1を引いた値（x - 1）に注目します。2数 a, b を（a + b - 1）に置き換える操作は、（a - 1）+（b - 1）=（a + b - 1）- 1 となり、操作を行っても「各数から1を引いたものの総和」が常に一定になります。1〜10から1を引いた数（0〜9）の合計は 0 + 1 + 2 + … + 9 = 45。最後に残る数を N とすると N - 1 = 45 より、N = 46 となります。"
+  },
+  {
+    id: 3,
+    cat: "関数・時計の針の動きと角度",
+    q: "午前0時から正午（12時間）までの間に、アナログ時計の「長針と短針」がぴったり直角（90度）をなす瞬間は、全部で何回あるでしょうか？",
+    opts: ["ア. 24回", "イ. 22回", "ウ. 20回", "エ. 26回"],
+    ans: 1,
+    ansLabel: "イ（22回）",
+    exp: "長針は1時間に360度、短針は1時間に30度進むため、相対速度は330度/時です。12時間で長針が短針に重なる（追い抜く）のは11回あり、1回追い抜くごとに前後に1回ずつ「90度になる瞬間」があるため、11 × 2 = 22回 となります（3時ちょうどと9時ちょうどで重複・境界が起きるため24回にはなりません）。"
+  },
+  {
+    id: 4,
+    cat: "平面図形・面積の最小値",
+    q: "1辺の長さが10cmの正方形ABCDがあります。辺AB上に点E、辺BC上に点F、辺CD上に点G、辺DA上に点Hを、AE = BF = CG = DH となるようにとります。このとき、できる四角形EFGHの面積が最小になるとき、その最小の面積は何cm^2になるでしょうか？",
+    opts: ["ア. 25 cm^2", "イ. 50 cm^2", "ウ. 75 cm^2", "エ. 40 cm^2"],
+    ans: 1,
+    ansLabel: "イ（50 cm^2）",
+    exp: "AE = x cm とすると、四隅の4つの直角三角形はすべて合同（底辺 10-x、高さ x）です。内側の正方形EFGHの面積 S は、100 - 4 × {1/2 × x(10 - x)} = 2x^2 - 20x + 100 = 2(x - 5)^2 + 50 となります。よって x = 5（各辺の中点）のとき最小値 50 cm^2 をとります。"
+  },
+  {
+    id: 5,
+    cat: "確率・余事象の考え方",
+    q: "1から6までの目が出る普通のサイコロを3個同時に投げるとき、出た目の積（3つの目をかけ合わせた数）が「4の倍数」になる確率はどれでしょうか？",
+    opts: ["ア. 3/4", "イ. 5/8", "ウ. 1/2", "エ. 7/12"],
+    ans: 1,
+    ansLabel: "イ（5/8）",
+    exp: "余事象（積が4の倍数にならない場合）を考えます。(1) 3個とも奇数（1, 3, 5）になる場合は 3^3 = 27通り。(2) 偶数が1個だけ含まれ、それが「2」または「6」である場合は、偶数の選び方2通り × どのサイコロかの3通り × 残り2個の奇数の出方 3^2 = 54通り。合わせて 27 + 54 = 81通り。全事象は 6^3 = 216通りなので、余事象の確率は 81/216 = 3/8。よって求める確率は 1 - 3/8 = 5/8 です。"
+  },
+  {
+    id: 6,
+    cat: "文字式・対称式の計算",
+    q: "x + 1/x = 3 であるとき、x^3 + 1/x^3 の値はいくつになるでしょうか？",
+    opts: ["ア. 27", "イ. 21", "ウ. 18", "エ. 24"],
+    ans: 2,
+    ansLabel: "ウ（18）",
+    exp: "乗法公式 (a + b)^3 = a^3 + b^3 + 3ab(a + b) において a = x, b = 1/x とすると、(x + 1/x)^3 = x^3 + 1/x^3 + 3(x + 1/x) となります。x + 1/x = 3 を代入すると、3^3 = x^3 + 1/x^3 + 3 × 3 より、27 = x^3 + 1/x^3 + 9 となり、x^3 + 1/x^3 = 18 が求まります。"
+  },
+  {
+    id: 7,
+    cat: "一次関数と図形の面積の二等分",
+    q: "直線 y = 2x + 4 と直線 y = -x + 10 の交点をAとし、それぞれの直線と x軸との交点をB, Cとします。三角形ABCの面積を、原点Oを通る直線が「ちょうど2等分」するとき、その直線の式はどれでしょうか？",
+    opts: ["ア. y = (4/5)x", "イ. y = (12/13)x", "ウ. y = (6/7)x", "エ. y = (13/12)x"],
+    ans: 1,
+    ansLabel: "イ（y = (12/13)x）",
+    exp: "2直線の交点は A(2, 8)、x軸との交点は B(-2, 0), C(10, 0) です。底辺 BC = 12、高さ 8 より △ABC の面積は 48 なので、2等分後の右側の三角形の面積は 24 です。△OAC の面積は 1/2 × 10 × 8 = 40 > 24 なので、求める直線は辺 AC と交わります。交点 Q の y座標を t とすると 1/2 × 10 × t = 24 より t = 24/5。これを y = -x + 10 に代入すると x = 26/5 となるため、原点 O と Q(26/5, 24/5) を通る直線の式は y = (12/13)x です。"
+  },
+  {
+    id: 8,
+    cat: "円周角の定理と角度のひらめき",
+    q: "直径ABの半円があります。円周上に点C, Dをとり、∠CAB = 25°、∠ABD = 35° となっています。弦ACとBDの交点をPとするとき、∠APBの大きさは何度になるでしょうか？",
+    opts: ["ア. 110度", "イ. 130度", "ウ. 120度", "エ. 115度"],
+    ans: 2,
+    ansLabel: "ウ（120度）",
+    exp: "△PAB に着目すると、∠PAB = ∠CAB = 25°、∠PBA = ∠ABD = 35° です。三角形の内角の和は180度なので、∠APB = 180° - (25° + 35°) = 120度 となります。"
+  },
+  {
+    id: 9,
+    cat: "数の性質・桁数のパターン",
+    q: "1から順に 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, …… と 1000 まで整数を書き並べていくとき、「3」という数字は全部で何回現れるでしょうか？（例えば「33」の中には3が2回、「303」の中には3が2回含まれます）",
+    opts: ["ア. 271回", "イ. 300回", "ウ. 304回", "エ. 310回"],
+    ans: 1,
+    ansLabel: "イ（300回）",
+    exp: "「1の位」「10の位」「100の位」のそれぞれに「3」が何回現れるかを別々に数えます。1の位に3が出るのは 3, 13, 23, …, 993 の100回。10の位に3が出るのは 30〜39, 130〜139, …, 930〜939 の100回。100の位に3が出るのは 300〜399 の100回。合計すると 100 + 100 + 100 = 300回 になります（1000には3が含まれないため影響しません）。"
+  },
+  {
+    id: 10,
+    cat: "論理・条件と推理",
+    q: "A、B、Cの3人がそれぞれ「赤」「青」「黄」のいずれかの色の帽子をかぶっています。お互いに自分の帽子の色は見えませんが、他の2人の色は見えています。\n・Aは「BとCは違う色をしている」と言いました。\n・Bは「AとCは同じ色をしている」と言いました。\nこれを聞いたCは、自分の帽子の色が何色であるかを確実に導き出すことができました。Cの帽子の色は、A・Bのどちらと同じ色と言えるでしょうか？",
+    opts: ["ア. Bと同じ色", "イ. どちらとも違う色", "ウ. Aと同じ色", "エ. 情報が足りず確定しない"],
+    ans: 2,
+    ansLabel: "ウ（Aと同じ色）",
+    exp: "発言がすべて真実であるとすると、Bの「AとCは同じ色をしている」という発言そのものから、Cの色は Aと同じ色 であることが確定します（また、Cから見えるAとBの色が異なっていることで、Aの「BとCは違う色」という発言とも矛盾しないことが確認できます）。"
+  }
+];
+
 let me = localStorage.getItem("m26_name") || "";
 let myAv = localStorage.getItem("m26_av") || "";
-let data = { calc: 0, func: 0, geom: 0, users: {}, online: {}, avatars: {}, names: {} };
+let data = { calc: 0, func: 0, geom: 0, bonus: 0, users: {}, online: {}, avatars: {}, names: {}, sp: {} };
 let ended = false;
 let timerId = null;
 let hbId = null;
 let cloudEnabled = false;
 let fsBridge = null;
+let spOpen = false;
+let lastSpRenderKey = "";
+let lastSpIndex = -1;
 
 function sanitizeKey(name) {
   return String(name || "").replace(/[.#$\[\]\/]/g, "_");
@@ -231,10 +375,12 @@ function loadLocal() {
       data.calc = Number(parsed.calc) || 0;
       data.func = Number(parsed.func) || 0;
       data.geom = Number(parsed.geom) || 0;
+      data.bonus = Number(parsed.bonus) || 0;
       data.users = parsed.users || {};
       data.online = parsed.online || {};
       data.avatars = parsed.avatars || {};
       data.names = parsed.names || {};
+      data.sp = parsed.sp || {};
     }
   } catch (e) {}
 }
@@ -250,10 +396,12 @@ function applyRemoteDoc(val) {
   data.calc = Number(val.calc) || 0;
   data.func = Number(val.func) || 0;
   data.geom = Number(val.geom) || 0;
+  data.bonus = Number(val.bonus) || 0;
   data.users = val.users || {};
   data.online = val.online || {};
   data.avatars = val.avatars || {};
   data.names = val.names || {};
+  data.sp = val.sp || {};
   saveLocal();
   if (me) {
     const mk = sanitizeKey(me);
@@ -264,13 +412,14 @@ function applyRemoteDoc(val) {
     refreshMyUI();
     renderMain();
     renderOnline();
+    renderSpecial(true);
   }
 }
 
 function pushFirestoreMerge(payload) {
   if (!cloudEnabled || !fsBridge) return;
   try {
-    const dRef = fsBridge.doc(fsBridge.db, "math2026", "main");
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
     fsBridge.setDoc(dRef, payload, { merge: true }).catch(function() {});
   } catch (e) {}
 }
@@ -278,9 +427,9 @@ function pushFirestoreMerge(payload) {
 function startFirestoreListener() {
   if (!fsBridge) return;
   cloudEnabled = true;
-  updateSyncStatus("Firestoreリアルタイム共有中");
+  updateSyncStatus("Firestoreリアルタイム共有中（テスト）");
 
-  const dRef = fsBridge.doc(fsBridge.db, "math2026", "main");
+  const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
   fsBridge.onSnapshot(dRef, function(snap) {
     if (snap.exists()) {
       applyRemoteDoc(snap.data());
@@ -301,7 +450,6 @@ function initFirestore() {
     return;
   }
 
-  /* チャットでのURL自動短縮防止のため + で分割 */
   const appUrl = "https://www.gstatic." + "com/firebasejs/10.12.2/firebase-app.js";
   const fsUrl = "https://www.gstatic." + "com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -345,6 +493,258 @@ function formatRemain(ms) {
     return d + "日 " + pad2(h) + "時間 " + pad2(m) + "分 " + pad2(s) + "秒";
   }
   return pad2(h) + "時間 " + pad2(m) + "分 " + pad2(s) + "秒";
+}
+
+function getActiveSpecialIndex(now) {
+  if (now < SP_FIRST) return -1;
+  const idx = Math.floor((now - SP_FIRST) / SP_STEP_MS);
+  if (idx >= SPECIALS.length) return -2;
+  return idx;
+}
+
+window.toggleSpecial = function() {
+  const now = Date.now();
+  const idx = getActiveSpecialIndex(now);
+  if (idx === -1) return;
+  spOpen = !spOpen;
+  renderSpecial(true);
+};
+
+window.answerSpecial = function(qIdx, choiceIdx) {
+  if (!me || ended) return;
+  const now = Date.now();
+  const curIdx = getActiveSpecialIndex(now);
+  if (curIdx !== qIdx) {
+    renderSpecial(true);
+    return;
+  }
+  const startMs = SP_FIRST + qIdx * SP_STEP_MS;
+  if (now >= startMs + SP_LIMIT_MS) {
+    renderSpecial(true);
+    return;
+  }
+  const key = "q" + SPECIALS[qIdx].id;
+  if (data.sp && data.sp[key] && data.sp[key].answered) {
+    return;
+  }
+
+  const isCorrect = choiceIdx === SPECIALS[qIdx].ans;
+  const rec = {
+    answered: true,
+    by: me,
+    choice: choiceIdx,
+    correct: isCorrect,
+    at: now
+  };
+
+  if (cloudEnabled && fsBridge) {
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
+    fsBridge.runTransaction(fsBridge.db, function(tx) {
+      return tx.get(dRef).then(function(snap) {
+        const cur = snap.exists() ? snap.data() : {};
+        const spMap = Object.assign({}, cur.sp || {});
+        if (spMap[key] && spMap[key].answered) return;
+        spMap[key] = rec;
+        const curBonus = Number(cur.bonus) || 0;
+        const nextBonus = isCorrect ? curBonus + 100 : curBonus;
+        tx.set(dRef, { sp: spMap, bonus: nextBonus, updatedAt: now }, { merge: true });
+      });
+    }).catch(function() {});
+  } else {
+    if (!data.sp) data.sp = {};
+    data.sp[key] = rec;
+    if (isCorrect) data.bonus = (Number(data.bonus) || 0) + 100;
+    saveLocal();
+    renderMain();
+    renderSpecial(true);
+  }
+};
+
+function renderSpecial(forceRebuild) {
+  const row = $("sp-row");
+  const sub = $("sp-sub");
+  const btn = $("btn-sp");
+  const panel = $("sp-panel");
+  if (!row || !sub || !btn || !panel) return;
+
+  const now = Date.now();
+  const idx = getActiveSpecialIndex(now);
+
+  if (lastSpIndex !== -1 && idx !== lastSpIndex) {
+    panel.innerHTML = "";
+    lastSpRenderKey = "";
+  }
+  lastSpIndex = idx;
+
+  if (idx === -1) {
+    const waitMs = SP_FIRST - now;
+    sub.textContent = "19:50 開始（あと " + formatRemain(waitMs) + "）";
+    btn.textContent = "準備中";
+    btn.className = "b-sp-off";
+    btn.disabled = true;
+    panel.classList.remove("open");
+    panel.innerHTML = "";
+    lastSpRenderKey = "wait";
+    return;
+  }
+
+  if (idx === -2) {
+    sub.textContent = "テスト全10問のサイクル終了";
+    btn.disabled = false;
+    btn.className = "b-sp";
+    btn.textContent = spOpen ? "閉じる" : "確認する";
+    if (!spOpen) {
+      panel.classList.remove("open");
+      return;
+    }
+    panel.classList.add("open");
+    if (forceRebuild || lastSpRenderKey !== "done_all") {
+      lastSpRenderKey = "done_all";
+      panel.innerHTML = "<div class='sp-q'>全10問（1分挑戦・1分解説）のテストサイクルが終了しました。</div>";
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "sp-close";
+      closeBtn.textContent = "閉じる";
+      closeBtn.onclick = function() {
+        spOpen = false;
+        renderSpecial(true);
+      };
+      panel.appendChild(closeBtn);
+    }
+    return;
+  }
+
+  const sp = SPECIALS[idx];
+  const startMs = SP_FIRST + idx * SP_STEP_MS;
+  const phaseEndMs = startMs + SP_LIMIT_MS;
+  const cycleEndMs = startMs + SP_STEP_MS;
+  const isInChallenge = now < phaseEndMs;
+  const remainPhaseMs = Math.max(0, (isInChallenge ? phaseEndMs : cycleEndMs) - now);
+  const key = "q" + sp.id;
+  const state = (data.sp && data.sp[key]) ? data.sp[key] : null;
+  const isAnswered = !!(state && state.answered);
+  const showAnswerPhase = isAnswered || !isInChallenge;
+
+  btn.disabled = false;
+  btn.className = "b-sp";
+  btn.textContent = spOpen ? "閉じる" : ("第" + sp.id + "問を開く");
+
+  if (!showAnswerPhase) {
+    sub.textContent = "第" + sp.id + "問 挑戦中（残り " + formatRemain(remainPhaseMs) + "）";
+  } else {
+    sub.textContent = "第" + sp.id + "問 正解・解説中（次まで " + formatRemain(remainPhaseMs) + "）";
+  }
+
+  if (!spOpen) {
+    panel.classList.remove("open");
+    return;
+  }
+  panel.classList.add("open");
+
+  const renderKey = idx + "_" + (showAnswerPhase ? ("ans_" + (isAnswered ? (state.by + "_" + state.choice) : "time")) : "q");
+  if (!forceRebuild && lastSpRenderKey === renderKey) {
+    const tEl = $("sp-timer-val");
+    if (tEl) {
+      tEl.textContent = !showAnswerPhase
+        ? ("挑戦時間 残り: " + formatRemain(remainPhaseMs))
+        : ("正解・解説表示 残り: " + formatRemain(remainPhaseMs));
+    }
+    return;
+  }
+  lastSpRenderKey = renderKey;
+
+  panel.innerHTML = "";
+
+  const head = document.createElement("div");
+  head.className = "sp-head";
+  const titleWrap = document.createElement("div");
+  const title = document.createElement("span");
+  title.className = "sp-title";
+  title.textContent = "スペシャル第" + sp.id + "問（テスト）";
+  const cat = document.createElement("span");
+  cat.className = "sp-cat";
+  cat.textContent = sp.cat;
+  titleWrap.appendChild(title);
+  titleWrap.appendChild(cat);
+  head.appendChild(titleWrap);
+  panel.appendChild(head);
+
+  const tEl = document.createElement("div");
+  tEl.id = "sp-timer-val";
+  tEl.className = "sp-timer";
+  tEl.textContent = !showAnswerPhase
+    ? ("挑戦時間 残り: " + formatRemain(remainPhaseMs))
+    : ("正解・解説表示 残り: " + formatRemain(remainPhaseMs));
+  panel.appendChild(tEl);
+
+  const qEl = document.createElement("div");
+  qEl.className = "sp-q";
+  const qLines = sp.q.split("\n");
+  for (let i = 0; i < qLines.length; i++) {
+    if (i > 0) qEl.appendChild(document.createElement("br"));
+    qEl.appendChild(document.createTextNode(qLines[i]));
+  }
+  panel.appendChild(qEl);
+
+  if (!showAnswerPhase) {
+    const optsWrap = document.createElement("div");
+    optsWrap.className = "sp-opts";
+    for (let i = 0; i < sp.opts.length; i++) {
+      const ob = document.createElement("button");
+      ob.type = "button";
+      ob.className = "sp-opt";
+      ob.textContent = sp.opts[i];
+      (function(choiceIndex) {
+        ob.onclick = function() {
+          answerSpecial(idx, choiceIndex);
+        };
+      })(i);
+      optsWrap.appendChild(ob);
+    }
+    panel.appendChild(optsWrap);
+  } else {
+    const res = document.createElement("div");
+    if (isAnswered) {
+      res.className = "sp-res " + (state.correct ? "ok" : "ng");
+      const msg = document.createElement("div");
+      msg.style.fontWeight = "700";
+      if (state.correct) {
+        msg.textContent = state.by + " さんが正解しました！（全体の残り問題数が100問減りました）";
+      } else {
+        msg.textContent = state.by + " さんが解答しましたが不正解でした。今回のスペシャルチャレンジは終了です。";
+      }
+      res.appendChild(msg);
+    } else {
+      res.className = "sp-res to";
+      const msg = document.createElement("div");
+      msg.style.fontWeight = "700";
+      msg.textContent = "1分の挑戦時間が終了しました。正解と解説を表示します。";
+      res.appendChild(msg);
+    }
+
+    const ansLine = document.createElement("div");
+    ansLine.style.marginTop = "6px";
+    ansLine.style.fontWeight = "700";
+    ansLine.textContent = "正解：" + sp.ansLabel;
+    res.appendChild(ansLine);
+
+    const exp = document.createElement("div");
+    exp.className = "sp-exp";
+    exp.textContent = "【解説】" + sp.exp;
+    res.appendChild(exp);
+
+    panel.appendChild(res);
+  }
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "sp-close";
+  closeBtn.textContent = "閉じる";
+  closeBtn.onclick = function() {
+    spOpen = false;
+    renderSpecial(true);
+  };
+  panel.appendChild(closeBtn);
 }
 
 window.openMembers = function() {
@@ -408,14 +808,8 @@ window.saveRename = function() {
 
   saveLocal();
 
-  const payload = { users: {}, online: {}, names: {}, avatars: {} };
-  payload.users[nextKey] = oldPt;
-  payload.online[nextKey] = now;
-  payload.names[nextKey] = me;
-  if (oldAv) payload.avatars[nextKey] = oldAv;
-
   if (cloudEnabled && fsBridge) {
-    const dRef = fsBridge.doc(fsBridge.db, "math2026", "main");
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
     fsBridge.runTransaction(fsBridge.db, function(tx) {
       return tx.get(dRef).then(function(snap) {
         const cur = snap.exists() ? snap.data() : {};
@@ -433,9 +827,7 @@ window.saveRename = function() {
         if (oldAv) a[nextKey] = oldAv;
         tx.set(dRef, { users: u, online: o, names: n, avatars: a, updatedAt: now }, { merge: true });
       });
-    }).catch(function() {
-      pushFirestoreMerge(payload);
-    });
+    }).catch(function() {});
   }
 
   refreshMyUI();
@@ -568,8 +960,8 @@ function heartbeat() {
   pushFirestoreMerge(payload);
 }
 
-function getTotal() {
-  return (Number(data.calc) || 0) + (Number(data.func) || 0) + (Number(data.geom) || 0);
+function getSolvedCount() {
+  return (Number(data.calc) || 0) + (Number(data.func) || 0) + (Number(data.geom) || 0) + (Number(data.bonus) || 0);
 }
 
 function renderOnline() {
@@ -687,7 +1079,8 @@ function renderRank() {
 }
 
 function renderMain() {
-  const total = getTotal();
+  const total = getSolvedCount();
+  const bonus = Number(data.bonus) || 0;
   const remain = Math.max(0, GOAL - total);
   const pct = Math.min(100, Math.floor((total / GOAL) * 100));
   const mk = sanitizeKey(me);
@@ -699,6 +1092,13 @@ function renderMain() {
   $("f-pt").textContent = String(Number(data.func) || 0);
   $("g-pt").textContent = String(Number(data.geom) || 0);
   $("my-pt").textContent = String(Number(data.users[mk]) || 0);
+
+  if (bonus > 0) {
+    $("bonus-note").style.display = "block";
+    $("bonus-note").textContent = "スペシャル正解ボーナス: -" + bonus + "問";
+  } else {
+    $("bonus-note").style.display = "none";
+  }
 
   const reached = total >= GOAL;
   if (ended || reached) {
@@ -724,7 +1124,7 @@ window.add = function(type, delta) {
   if (delta < 0 && (curCat <= 0 || curUser <= 0)) return;
 
   if (cloudEnabled && fsBridge) {
-    const dRef = fsBridge.doc(fsBridge.db, "math2026", "main");
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
     fsBridge.runTransaction(fsBridge.db, function(tx) {
       return tx.get(dRef).then(function(snap) {
         const cur = snap.exists() ? snap.data() : {};
@@ -789,6 +1189,7 @@ function tick() {
     showScreen("main");
     $("end-bar").textContent = "終了まであと: " + formatRemain(T_END - now);
     renderMain();
+    renderSpecial(false);
   } else {
     ended = true;
     showScreen("main");
@@ -812,6 +1213,7 @@ function enterApp() {
   heartbeat();
   tick();
   renderOnline();
+  renderSpecial(true);
   startLoops();
 }
 
@@ -862,6 +1264,7 @@ window.addEventListener("storage", function(ev) {
     refreshMyUI();
     renderMain();
     renderOnline();
+    renderSpecial(true);
   }
 });
 
@@ -871,6 +1274,7 @@ function onResume() {
     heartbeat();
     tick();
     renderOnline();
+    renderSpecial(true);
     startLoops();
   }
 }
