@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数学チャレンジ 2026 (Ver.4.1)</title>
+<title>数学チャレンジ 2026 (Ver.4.2)</title>
 <style>
   body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px;margin:0}
   .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1);position:relative;padding-bottom:36px}
@@ -137,6 +137,8 @@
   .rank li{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee}
   .r-left{display:flex;align-items:center;gap:8px}
   .sync-note{font-size:11px;color:#94a3b8;margin-top:12px}
+  .guide-note{font-size:11px;color:#94a3b8;margin-top:4px}
+  .guide-note a{color:inherit;text-decoration:underline}
 
   .ver{
     position:fixed;right:10px;bottom:8px;
@@ -157,7 +159,7 @@
 
 <div class="box" id="main-box">
   <div class="title-area">
-    <h1>数学チャレンジ 2026問解くまで眠れません(笑)</h1>
+    <h1>数学チャレンジ 2026問解くまで眠れません</h1>
     <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
       参加者
       <span id="m-badge" class="m-badge">1</span>
@@ -186,6 +188,7 @@
     <div id="timer">0日 00時間 00分 00秒</div>
     <p style="font-size:12px;color:#888">12月31日 13:11 開始 〜 1月1日 0:00 終了</p>
     <div class="sync-note" id="sync-note-wait">Firestore接続を確認中...</div>
+    <div class="guide-note"><a href="https://sites.google.com/view/artifex2011-mc2026-explanation/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">チャレンジについての説明はこちら</a></div>
   </div>
 
   <div id="scr-main" style="display:none">
@@ -225,6 +228,7 @@
     </div>
 
     <div class="sync-note" id="sync-note">Firestore接続を確認中...</div>
+    <div class="guide-note"><a href="https://sites.google.com/view/artifex2011-mc2026-explanation/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">チャレンジについての説明はこちら</a></div>
   </div>
 </div>
 
@@ -283,7 +287,7 @@
   </div>
 </div>
 
-<div id="ver-btn" class="ver" onclick="openAdminAuth()" title="管理者認証">Ver.4.1</div>
+<div id="ver-btn" class="ver" onclick="openAdminAuth()" title="管理者認証">Ver.4.2</div>
 
 <script>
 const PASS = "kotoshihariajyuuhuetane";
@@ -295,7 +299,7 @@ const SP_STEP_MS = 60 * 60 * 1000;
 const SP_LIMIT_MS = 50 * 60 * 1000;
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
-const STORE_KEY = "m26_fs_v4_1";
+const STORE_KEY = "m26_fs_v4_2";
 const DOC_ID = "main";
 const $ = function(id) { return document.getElementById(id); };
 
