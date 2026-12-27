@@ -8,6 +8,21 @@
   body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px;margin:0}
   .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1);position:relative;padding-bottom:36px}
 
+  .block-screen{
+    display:none;position:fixed;inset:0;
+    background:#1e293b;color:#fff;z-index:999;
+    align-items:center;justify-content:center;padding:24px;
+  }
+  .block-screen.open{display:flex}
+  .block-box{
+    max-width:380px;width:100%;background:#0f172a;
+    border:2px solid #ef4444;border-radius:14px;
+    padding:28px 20px;text-align:center;
+    box-shadow:0 12px 30px rgba(0,0,0,.45);
+  }
+  .block-title{font-size:22px;font-weight:700;color:#f87171;margin:0 0 10px}
+  .block-sub{font-size:13px;color:#cbd5e1;margin:0;line-height:1.6}
+
   .title-area{position:relative;padding-bottom:18px;margin-bottom:8px}
   h1{font-size:20px;color:#2c3e50;margin:0;padding:0 12px}
   .btn-members{
@@ -60,6 +75,23 @@
   .tag.off{background:#f8fafc;border-color:#cbd5e1;color:#64748b;opacity:.85}
   .dot-on{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
   .dot-off{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block}
+
+  .admin-foot{margin-top:16px;padding-top:10px;border-top:1px solid #eee;text-align:right}
+  .btn-admin-open{background:#334155;color:#fff;font-size:11px;padding:6px 10px;border-radius:6px}
+  .adm-row{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;
+    margin-bottom:8px;background:#f8fafc;font-size:12px;
+  }
+  .adm-row.blocked{background:#fef2f2;border-color:#fca5a5}
+  .adm-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+  .adm-name{font-weight:700;color:#1e293b;word-break:break-all}
+  .adm-meta{font-size:11px;color:#64748b}
+  .adm-badge-on{color:#15803d;font-weight:700}
+  .adm-badge-off{color:#64748b;font-weight:700}
+  .adm-badge-blk{color:#dc2626;font-weight:700;margin-left:4px}
+  .btn-blk{background:#dc2626;color:#fff;font-size:11px;padding:6px 10px;border-radius:6px;flex-shrink:0}
+  .btn-unblk{background:#2563eb;color:#fff;font-size:11px;padding:6px 10px;border-radius:6px;flex-shrink:0}
 
   #timer{font-size:24px;font-weight:700;background:#f8f9fa;padding:18px;border-radius:10px;border:2px dashed #cbd5e1;margin:12px 0}
   #end-bar{background:#fff3cd;color:#856404;padding:8px;border-radius:8px;font-size:13px;font-weight:700;margin:10px 0}
@@ -116,7 +148,14 @@
 </style>
 </head>
 <body>
-<div class="box">
+<div id="block-screen" class="block-screen">
+  <div class="block-box">
+    <div class="block-title">ブロックされました</div>
+    <p class="block-sub">アクセスが制限されています。</p>
+  </div>
+</div>
+
+<div class="box" id="main-box">
   <div class="title-area">
     <h1>数学チャレンジ 2026問解くまで眠れません</h1>
     <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
@@ -216,13 +255,42 @@
       <div class="sec-label" style="margin-top:14px">[OFF] オフライン・1問以上解答済み（<span id="off-num">0</span>人）</div>
       <div class="online-tags" id="off-list"></div>
     </div>
+    <div class="admin-foot">
+      <button type="button" class="btn-admin-open" onclick="openAdminAuth()">管理者画面</button>
+    </div>
   </div>
 </div>
 
-<div class="ver">Ver.3</div>
+<div id="modal-admin-auth" class="modal-bg" onclick="closeAdminAuth()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">管理者認証</div>
+      <button type="button" class="modal-close" onclick="closeAdminAuth()">x</button>
+    </div>
+    <p style="font-size:13px;color:#64748b;margin:0 0 8px">管理者パスワードを入力してください。</p>
+    <input type="password" id="in-admin-pass" placeholder="パスワード">
+    <p id="admin-auth-err" style="color:#e74c3c;font-size:12px;margin:6px 0 0;min-height:16px"></p>
+    <div style="text-align:right">
+      <button type="button" class="b-save" onclick="checkAdminAuth()">開く</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-admin" class="modal-bg" onclick="closeAdmin()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title">管理者画面（全参加者：<span id="adm-count">0</span>人）</div>
+      <button type="button" class="modal-close" onclick="closeAdmin()">x</button>
+    </div>
+    <div id="adm-list"></div>
+  </div>
+</div>
+
+<div class="ver">Ver.4</div>
 
 <script>
 const PASS = "kotoshihariajyuuhuetane";
+const ADMIN_PASS = "riaboku";
 const T_START = new Date("2026-12-31T13:11:00+09:00").getTime();
 const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
 const SP_FIRST = new Date("2026-12-31T13:30:00+09:00").getTime();
@@ -230,7 +298,7 @@ const SP_STEP_MS = 60 * 60 * 1000;
 const SP_LIMIT_MS = 50 * 60 * 1000;
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
-const STORE_KEY = "m26_fs_v3";
+const STORE_KEY = "m26_fs_v4";
 const DOC_ID = "main";
 const $ = function(id) { return document.getElementById(id); };
 
@@ -338,7 +406,7 @@ const SPECIALS = [
 
 let me = localStorage.getItem("m26_name") || "";
 let myAv = localStorage.getItem("m26_av") || "";
-let data = { calc: 0, func: 0, geom: 0, bonus: 0, users: {}, online: {}, avatars: {}, names: {}, sp: {} };
+let data = { calc: 0, func: 0, geom: 0, bonus: 0, users: {}, online: {}, avatars: {}, names: {}, sp: {}, blocked: {} };
 let ended = false;
 let timerId = null;
 let hbId = null;
@@ -347,6 +415,7 @@ let fsBridge = null;
 let spOpen = false;
 let lastSpRenderKey = "";
 let lastSpIndex = -1;
+let adminUnlocked = false;
 
 function sanitizeKey(name) {
   return String(name || "").replace(/[.#$\[\]\/]/g, "_");
@@ -357,6 +426,28 @@ function displayNameForKey(k) {
   if (data.names && data.names[k]) return data.names[k];
   if (me && sanitizeKey(me) === k) return me;
   return k;
+}
+
+function isBlockedKey(k) {
+  if (!k || !data.blocked) return false;
+  return !!data.blocked[k];
+}
+
+function syncBlockOverlay() {
+  const mk = sanitizeKey(me);
+  const blocked = !!(mk && isBlockedKey(mk));
+  const blkScreen = $("block-screen");
+  const mainBox = $("main-box");
+  if (blocked) {
+    blkScreen.classList.add("open");
+    if (mainBox) mainBox.style.display = "none";
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    if (hbId) { clearInterval(hbId); hbId = null; }
+  } else {
+    blkScreen.classList.remove("open");
+    if (mainBox) mainBox.style.display = "block";
+  }
+  return blocked;
 }
 
 function updateSyncStatus(text) {
@@ -378,6 +469,7 @@ function loadLocal() {
       data.avatars = parsed.avatars || {};
       data.names = parsed.names || {};
       data.sp = parsed.sp || {};
+      data.blocked = parsed.blocked || {};
     }
   } catch (e) {}
 }
@@ -399,7 +491,14 @@ function applyRemoteDoc(val) {
   data.avatars = val.avatars || {};
   data.names = val.names || {};
   data.sp = val.sp || {};
+  data.blocked = val.blocked || {};
   saveLocal();
+
+  if (syncBlockOverlay()) {
+    if (adminUnlocked) renderAdminList();
+    return;
+  }
+
   if (me) {
     const mk = sanitizeKey(me);
     if (data.avatars[mk]) {
@@ -410,6 +509,9 @@ function applyRemoteDoc(val) {
     renderMain();
     renderOnline();
     renderSpecial(true);
+  }
+  if (adminUnlocked) {
+    renderAdminList();
   }
 }
 
@@ -437,7 +539,7 @@ function startFirestoreListener() {
     updateSyncStatus("Firestore読み取りエラー（ルールや接続を確認してください）");
   });
 
-  if (me) heartbeat();
+  if (me && !isBlockedKey(sanitizeKey(me))) heartbeat();
 }
 
 function initFirestore() {
@@ -500,6 +602,7 @@ function getActiveSpecialIndex(now) {
 }
 
 window.toggleSpecial = function() {
+  if (syncBlockOverlay()) return;
   const now = Date.now();
   const idx = getActiveSpecialIndex(now);
   if (idx < 0) return;
@@ -508,6 +611,7 @@ window.toggleSpecial = function() {
 };
 
 window.answerSpecial = function(qIdx, choiceIdx) {
+  if (syncBlockOverlay()) return;
   if (!me || ended) return;
   const now = Date.now();
   const curIdx = getActiveSpecialIndex(now);
@@ -539,6 +643,8 @@ window.answerSpecial = function(qIdx, choiceIdx) {
     fsBridge.runTransaction(fsBridge.db, function(tx) {
       return tx.get(dRef).then(function(snap) {
         const cur = snap.exists() ? snap.data() : {};
+        const blk = cur.blocked || {};
+        if (blk[sanitizeKey(me)]) return;
         const spMap = Object.assign({}, cur.sp || {});
         if (spMap[key] && spMap[key].answered) return;
         spMap[key] = rec;
@@ -716,6 +822,7 @@ function renderSpecial(forceRebuild) {
 }
 
 window.openMembers = function() {
+  if (syncBlockOverlay()) return;
   renderOnline();
   $("modal-members").classList.add("open");
 };
@@ -724,7 +831,158 @@ window.closeMembers = function() {
   $("modal-members").classList.remove("open");
 };
 
+window.openAdminAuth = function() {
+  closeMembers();
+  $("in-admin-pass").value = "";
+  $("admin-auth-err").textContent = "";
+  $("modal-admin-auth").classList.add("open");
+  setTimeout(function() { $("in-admin-pass").focus(); }, 50);
+};
+
+window.closeAdminAuth = function() {
+  $("modal-admin-auth").classList.remove("open");
+};
+
+window.checkAdminAuth = function() {
+  const pw = $("in-admin-pass").value;
+  if (pw !== ADMIN_PASS) {
+    $("admin-auth-err").textContent = "パスワードが違います。";
+    return;
+  }
+  adminUnlocked = true;
+  closeAdminAuth();
+  renderAdminList();
+  $("modal-admin").classList.add("open");
+};
+
+window.closeAdmin = function() {
+  $("modal-admin").classList.remove("open");
+};
+
+window.setUserBlocked = function(targetKey, shouldBlock) {
+  if (!targetKey) return;
+  const now = Date.now();
+  if (!data.blocked) data.blocked = {};
+  if (shouldBlock) {
+    data.blocked[targetKey] = true;
+  } else {
+    delete data.blocked[targetKey];
+  }
+  saveLocal();
+
+  if (cloudEnabled && fsBridge) {
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
+    fsBridge.runTransaction(fsBridge.db, function(tx) {
+      return tx.get(dRef).then(function(snap) {
+        const cur = snap.exists() ? snap.data() : {};
+        const blk = Object.assign({}, cur.blocked || {});
+        if (shouldBlock) {
+          blk[targetKey] = true;
+        } else {
+          delete blk[targetKey];
+        }
+        tx.set(dRef, { blocked: blk, updatedAt: now }, { merge: true });
+      });
+    }).catch(function() {});
+  }
+
+  renderAdminList();
+  renderOnline();
+  syncBlockOverlay();
+};
+
+function getAllRegisteredKeys() {
+  const map = {};
+  const addKeys = function(obj) {
+    if (!obj) return;
+    const ks = Object.keys(obj);
+    for (let i = 0; i < ks.length; i++) {
+      if (ks[i]) map[ks[i]] = true;
+    }
+  };
+  addKeys(data.names);
+  addKeys(data.users);
+  addKeys(data.online);
+  addKeys(data.avatars);
+  addKeys(data.blocked);
+  return Object.keys(map);
+}
+
+function renderAdminList() {
+  const listEl = $("adm-list");
+  if (!listEl) return;
+  const now = Date.now();
+  const keys = getAllRegisteredKeys();
+  $("adm-count").textContent = String(keys.length);
+  listEl.innerHTML = "";
+
+  if (keys.length === 0) {
+    listEl.textContent = "登録済みの参加者はいません。";
+    return;
+  }
+
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    const name = displayNameForKey(k);
+    const pt = Number(data.users && data.users[k]) || 0;
+    const isOn = !!(data.online && data.online[k] && (now - data.online[k] < ONLINE_TTL));
+    const isBlk = isBlockedKey(k);
+
+    const row = document.createElement("div");
+    row.className = "adm-row" + (isBlk ? " blocked" : "");
+
+    const info = document.createElement("div");
+    info.className = "adm-info";
+    info.appendChild(makeAv(name, (data.avatars && data.avatars[k]) || "", "av-sm"));
+
+    const textWrap = document.createElement("div");
+    const nDiv = document.createElement("div");
+    nDiv.className = "adm-name";
+    nDiv.textContent = name;
+
+    const statusSpan = document.createElement("span");
+    statusSpan.className = isOn ? "adm-badge-on" : "adm-badge-off";
+    statusSpan.textContent = isOn ? "[ON] オンライン" : "[OFF] オフライン";
+
+    const metaDiv = document.createElement("div");
+    metaDiv.className = "adm-meta";
+    metaDiv.appendChild(statusSpan);
+    metaDiv.appendChild(document.createTextNode(" / " + pt + "問"));
+
+    if (isBlk) {
+      const blkSpan = document.createElement("span");
+      blkSpan.className = "adm-badge-blk";
+      blkSpan.textContent = "[ブロック中]";
+      metaDiv.appendChild(blkSpan);
+    }
+
+    textWrap.appendChild(nDiv);
+    textWrap.appendChild(metaDiv);
+    info.appendChild(textWrap);
+    row.appendChild(info);
+
+    const actBtn = document.createElement("button");
+    actBtn.type = "button";
+    if (isBlk) {
+      actBtn.className = "btn-unblk";
+      actBtn.textContent = "解除";
+      (function(targetK) {
+        actBtn.onclick = function() { setUserBlocked(targetK, false); };
+      })(k);
+    } else {
+      actBtn.className = "btn-blk";
+      actBtn.textContent = "ブロック";
+      (function(targetK) {
+        actBtn.onclick = function() { setUserBlocked(targetK, true); };
+      })(k);
+    }
+    row.appendChild(actBtn);
+    listEl.appendChild(row);
+  }
+}
+
 window.openRename = function() {
+  if (syncBlockOverlay()) return;
   if (!me) return;
   $("in-rename").value = me;
   $("rename-err").textContent = "";
@@ -737,6 +995,7 @@ window.closeRename = function() {
 };
 
 window.saveRename = function() {
+  if (syncBlockOverlay()) return;
   if (!me) return;
   const nextName = $("in-rename").value.trim();
   if (!nextName) {
@@ -749,6 +1008,10 @@ window.saveRename = function() {
   }
   const oldKey = sanitizeKey(me);
   const nextKey = sanitizeKey(nextName);
+  if (isBlockedKey(nextKey)) {
+    $("rename-err").textContent = "このニックネームは使用できません。";
+    return;
+  }
   if ((nextKey in data.users) && nextKey !== oldKey) {
     $("rename-err").textContent = "そのニックネームは既に使われています。";
     return;
@@ -853,6 +1116,7 @@ function refreshMyUI() {
 }
 
 window.pickAv = function() {
+  if (syncBlockOverlay()) return;
   $("av-file").click();
 };
 
@@ -883,6 +1147,7 @@ function compressImage(file, cb) {
 }
 
 $("av-file").addEventListener("change", function(e) {
+  if (syncBlockOverlay()) return;
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   compressImage(file, function(dataUrl) {
@@ -908,7 +1173,7 @@ $("av-file").addEventListener("change", function(e) {
 });
 
 function heartbeat() {
-  if (!me) return;
+  if (!me || isBlockedKey(sanitizeKey(me))) return;
   const mk = sanitizeKey(me);
   const now = Date.now();
   data.online[mk] = now;
@@ -942,12 +1207,12 @@ function renderOnline() {
   const onKeys = Object.keys(data.online || {});
   for (let i = 0; i < onKeys.length; i++) {
     const k = onKeys[i];
-    if (now - data.online[k] < ONLINE_TTL) {
+    if (!isBlockedKey(k) && (now - data.online[k] < ONLINE_TTL)) {
       onlineKeys.push(k);
       seen[k] = true;
     }
   }
-  if (mk && !seen[mk]) {
+  if (mk && !seen[mk] && !isBlockedKey(mk)) {
     onlineKeys.push(mk);
     seen[mk] = true;
   }
@@ -955,7 +1220,7 @@ function renderOnline() {
   const uKeys = Object.keys(data.users || {});
   for (let i = 0; i < uKeys.length; i++) {
     const k = uKeys[i];
-    if (!seen[k] && (Number(data.users[k]) || 0) >= 1) {
+    if (!seen[k] && !isBlockedKey(k) && (Number(data.users[k]) || 0) >= 1) {
       offlineKeys.push(k);
     }
   }
@@ -966,6 +1231,7 @@ function renderOnline() {
   $("on-num").textContent = String(onlineKeys.length);
   $("off-num").textContent = String(offlineKeys.length);
 
+  /* 通常参加者一覧では解答数を非表示（最終結果発表でのみ公開） */
   const onList = $("on-list");
   onList.innerHTML = "";
   for (let i = 0; i < onlineKeys.length; i++) {
@@ -979,8 +1245,7 @@ function renderOnline() {
     dot.className = "dot-on";
     tag.appendChild(dot);
     const txt = document.createElement("span");
-    const pt = Number(data.users[k]) || 0;
-    txt.textContent = label + (isMe ? " (自分)" : "") + " " + pt + "問";
+    txt.textContent = label + (isMe ? " (自分)" : "");
     tag.appendChild(txt);
     onList.appendChild(tag);
   }
@@ -1000,7 +1265,7 @@ function renderOnline() {
       dot.className = "dot-off";
       tag.appendChild(dot);
       const txt = document.createElement("span");
-      txt.textContent = label + " " + (Number(data.users[k]) || 0) + "問";
+      txt.textContent = label;
       tag.appendChild(txt);
       offList.appendChild(tag);
     }
@@ -1017,6 +1282,7 @@ function renderRank() {
   const keys = Object.keys(data.users || {});
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
+    if (isBlockedKey(k)) continue;
     arr.push({ key: k, name: displayNameForKey(k), pt: Number(data.users[k]) || 0 });
   }
   arr.sort(function(a, b) { return b.pt - a.pt; });
@@ -1080,6 +1346,7 @@ function renderMain() {
 }
 
 window.add = function(type, delta) {
+  if (syncBlockOverlay()) return;
   if (!me || ended) return;
   const now = Date.now();
   if (now < T_START || now >= T_END) {
@@ -1096,6 +1363,8 @@ window.add = function(type, delta) {
     fsBridge.runTransaction(fsBridge.db, function(tx) {
       return tx.get(dRef).then(function(snap) {
         const cur = snap.exists() ? snap.data() : {};
+        const blk = cur.blocked || {};
+        if (blk[mk]) return;
         const cVal = Number(cur.calc) || 0;
         const fVal = Number(cur.func) || 0;
         const gVal = Number(cur.geom) || 0;
@@ -1143,6 +1412,7 @@ function showScreen(name) {
 }
 
 function tick() {
+  if (syncBlockOverlay()) return;
   if (!me) {
     showScreen("login");
     return;
@@ -1169,6 +1439,7 @@ function tick() {
 function startLoops() {
   if (timerId) clearInterval(timerId);
   if (hbId) clearInterval(hbId);
+  if (me && isBlockedKey(sanitizeKey(me))) return;
   timerId = setInterval(tick, 1000);
   hbId = setInterval(function() {
     heartbeat();
@@ -1177,6 +1448,7 @@ function startLoops() {
 }
 
 function enterApp() {
+  if (syncBlockOverlay()) return;
   refreshMyUI();
   heartbeat();
   tick();
@@ -1200,6 +1472,10 @@ $("btn-in").addEventListener("click", function() {
   me = name;
   const mk = sanitizeKey(me);
   localStorage.setItem("m26_name", me);
+  if (isBlockedKey(mk)) {
+    syncBlockOverlay();
+    return;
+  }
   data.names[mk] = me;
   if (myAv) {
     localStorage.setItem("m26_av", myAv);
@@ -1224,6 +1500,7 @@ $("btn-in").addEventListener("click", function() {
 window.addEventListener("storage", function(ev) {
   if (ev.key === STORE_KEY && me) {
     loadLocal();
+    if (syncBlockOverlay()) return;
     const mk = sanitizeKey(me);
     if (data.avatars[mk]) {
       myAv = data.avatars[mk];
@@ -1238,6 +1515,7 @@ window.addEventListener("storage", function(ev) {
 
 function onResume() {
   loadLocal();
+  if (syncBlockOverlay()) return;
   if (me) {
     heartbeat();
     tick();
@@ -1256,7 +1534,9 @@ if (myAv) showPrev(myAv);
 initFirestore();
 if (me) {
   $("in-name").value = me;
-  enterApp();
+  if (!syncBlockOverlay()) {
+    enterApp();
+  }
 } else {
   showScreen("login");
 }
