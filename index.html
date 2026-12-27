@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数学チャレンジ 2026</title>
+<title>数学チャレンジ 2026 (Ver.4.1)</title>
 <style>
   body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px;margin:0}
   .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1);position:relative;padding-bottom:36px}
@@ -76,8 +76,6 @@
   .dot-on{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
   .dot-off{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block}
 
-  .admin-foot{margin-top:16px;padding-top:10px;border-top:1px solid #eee;text-align:right}
-  .btn-admin-open{background:#334155;color:#fff;font-size:11px;padding:6px 10px;border-radius:6px}
   .adm-row{
     display:flex;justify-content:space-between;align-items:center;gap:8px;
     padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;
@@ -143,8 +141,10 @@
   .ver{
     position:fixed;right:10px;bottom:8px;
     font-size:11px;color:#94a3b8;background:rgba(255,255,255,0.85);
-    padding:2px 6px;border-radius:4px;pointer-events:none;z-index:200;
+    padding:4px 8px;border-radius:6px;cursor:pointer;z-index:200;
+    user-select:none;box-shadow:0 1px 4px rgba(0,0,0,.08);
   }
+  .ver:active{transform:scale(0.95)}
 </style>
 </head>
 <body>
@@ -255,9 +255,6 @@
       <div class="sec-label" style="margin-top:14px">[OFF] オフライン・1問以上解答済み（<span id="off-num">0</span>人）</div>
       <div class="online-tags" id="off-list"></div>
     </div>
-    <div class="admin-foot">
-      <button type="button" class="btn-admin-open" onclick="openAdminAuth()">管理者画面</button>
-    </div>
   </div>
 </div>
 
@@ -286,7 +283,7 @@
   </div>
 </div>
 
-<div class="ver">Ver.4</div>
+<div id="ver-btn" class="ver" onclick="openAdminAuth()" title="管理者認証">Ver.4.1</div>
 
 <script>
 const PASS = "kotoshihariajyuuhuetane";
@@ -298,7 +295,7 @@ const SP_STEP_MS = 60 * 60 * 1000;
 const SP_LIMIT_MS = 50 * 60 * 1000;
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
-const STORE_KEY = "m26_fs_v4";
+const STORE_KEY = "m26_fs_v4_1";
 const DOC_ID = "main";
 const $ = function(id) { return document.getElementById(id); };
 
@@ -1231,7 +1228,6 @@ function renderOnline() {
   $("on-num").textContent = String(onlineKeys.length);
   $("off-num").textContent = String(offlineKeys.length);
 
-  /* 通常参加者一覧では解答数を非表示（最終結果発表でのみ公開） */
   const onList = $("on-list");
   onList.innerHTML = "";
   for (let i = 0; i < onlineKeys.length; i++) {
