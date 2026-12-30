@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数学チャレンジ 2026 (Ver.4.2)</title>
+<title>数学チャレンジ 2026 (Ver.5.0 テスト用)</title>
 <style>
   body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px;margin:0}
   .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1);position:relative;padding-bottom:36px}
@@ -76,6 +76,14 @@
   .dot-on{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
   .dot-off{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block}
 
+  .adm-reset-wrap{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;text-align:center}
+  .btn-reset-all{
+    width:100%;background:#b91c1c;color:#fff;font-size:13px;font-weight:700;
+    padding:10px 14px;border-radius:8px;cursor:pointer;
+    box-shadow:0 2px 6px rgba(185,28,28,.25);
+  }
+  .btn-reset-all:hover{background:#991b1b}
+
   .adm-row{
     display:flex;justify-content:space-between;align-items:center;gap:8px;
     padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;
@@ -100,37 +108,99 @@
   button{border:none;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;color:#fff}
   .b-login{background:#2ecc71;font-size:16px;padding:12px 24px;margin-top:10px}
   .b-c{background:#3498db}.b-f{background:#9b59b6}.b-g{background:#e67e22}
-  .b-sp{background:linear-gradient(135deg,#e74c3c,#d35400);box-shadow:0 2px 6px rgba(231,76,60,.3)}
-  .b-sp-off{background:#94a3b8;cursor:default}
+  .b-gen{background:linear-gradient(135deg,#0f766e,#0284c7);box-shadow:0 2px 6px rgba(2,132,199,.3)}
   .b-u{background:#e0e6ed;color:#333;font-size:12px;margin-left:5px}
   .b-save{background:#2980b9;padding:9px 16px;margin-top:10px}
 
-  .sp-row{border-color:#f5c6cb;background:#fff8f6}
-  .sp-panel{
-    display:none;text-align:left;background:#fffaf5;
-    border:2px solid #f0ad4e;border-radius:10px;
-    padding:14px;margin-top:10px;
+  .gen-row{border-color:#bae6fd;background:#f0f9ff}
+
+  .fs-overlay{
+    display:none;position:fixed;inset:0;
+    background:#f8fafc;z-index:300;
+    flex-direction:column;overflow-y:auto;
+    padding:16px;box-sizing:border-box;
   }
-  .sp-panel.open{display:block}
-  .sp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;border-bottom:1px solid #f5deb3;padding-bottom:8px}
-  .sp-title{font-weight:700;font-size:14px;color:#c0392b}
+  .fs-overlay.open{display:flex}
+  .fs-inner{
+    width:100%;max-width:520px;margin:0 auto;
+    background:#fff;border-radius:14px;padding:18px;
+    box-shadow:0 8px 24px rgba(0,0,0,.12);
+    text-align:left;box-sizing:border-box;
+  }
+  .fs-head{
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:2px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px;
+  }
+  .fs-title{font-size:17px;font-weight:700;color:#1e293b}
+  .fs-close-btn{
+    background:#64748b;color:#fff;font-size:13px;padding:7px 14px;border-radius:8px;cursor:pointer;
+  }
+
+  .menu-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+  .menu-card{
+    border:2px solid #cbd5e1;border-radius:12px;padding:18px 16px;
+    background:#fff;cursor:pointer;text-align:left;
+    transition:transform .12s,border-color .15s;
+  }
+  .menu-card:active{transform:scale(0.98)}
+  .menu-card.calc{border-color:#0f766e;background:#f0fdfa}
+  .menu-card.spec{border-color:#e74c3c;background:#fff8f6}
+  .menu-card-title{font-size:17px;font-weight:700;color:#1e293b;margin-bottom:6px}
+  .menu-card-sub{font-size:12px;color:#475569;line-height:1.5}
+
+  .ms-cat{display:inline-block;background:#ccfbf1;color:#0f766e;font-size:12px;padding:3px 10px;border-radius:12px;font-weight:700;margin-bottom:8px}
+  .ms-q{
+    font-size:17px;font-weight:700;line-height:1.7;color:#0f172a;
+    background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;
+    padding:14px;margin:8px 0 12px;
+  }
+  .ms-format{font-size:12px;color:#475569;margin-bottom:8px}
+  .ms-slots{
+    display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px 0 16px;
+  }
+  .ms-slot{
+    min-width:56px;padding:6px 8px;border-radius:10px;
+    border:2px solid #cbd5e1;background:#fff;text-align:center;
+    cursor:pointer;user-select:none;
+  }
+  .ms-slot.active{border-color:#0284c7;background:#e0f2fe;box-shadow:0 0 0 3px rgba(2,132,199,.18)}
+  .ms-slot-lbl{font-size:11px;font-weight:700;color:#64748b;margin-bottom:2px}
+  .ms-slot-val{font-size:24px;font-weight:700;color:#0f172a;min-height:30px;line-height:30px}
+
+  .ms-pad{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px;
+  }
+  .ms-key{
+    background:#e2e8f0;color:#1e293b;font-size:18px;font-weight:700;
+    padding:12px 0;border-radius:8px;border:1px solid #cbd5e1;cursor:pointer;
+  }
+  .ms-key:active{background:#cbd5e1}
+  .ms-key.minus{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+  .ms-key.clr{background:#fef3c7;color:#92400e;border-color:#fcd34d;font-size:13px}
+
+  .ms-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .ms-btn-check{background:#0f766e;color:#fff;font-size:15px;padding:11px 22px;border-radius:8px}
+  .ms-btn-next{background:#0284c7;color:#fff;font-size:15px;padding:11px 20px;border-radius:8px}
+  .ms-res{margin-top:12px;padding:12px;border-radius:8px;font-size:14px;font-weight:700;line-height:1.6}
+  .ms-res.ok{background:#dcfce7;border:1px solid #22c55e;color:#14532d}
+  .ms-res.ng{background:#fee2e2;border:1px solid #ef4444;color:#7f1d1d}
+
   .sp-cat{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;margin-left:6px}
   .sp-timer{font-size:12px;font-weight:700;color:#d35400;background:#fff;border:1px solid #f5c6cb;padding:4px 8px;border-radius:8px;margin-bottom:10px;display:inline-block}
-  .sp-q{font-size:14px;line-height:1.6;color:#2c3e50;margin:8px 0 12px}
-  .sp-opts{display:grid;grid-template-columns:1fr;gap:8px}
+  .sp-q{font-size:15px;line-height:1.7;color:#2c3e50;margin:8px 0 14px}
+  .sp-opts{display:grid;grid-template-columns:1fr;gap:10px}
   .sp-opt{
     width:100%;text-align:left;background:#fff;color:#2c3e50;
-    border:2px solid #cbd5e1;padding:10px 12px;border-radius:8px;
-    font-size:14px;font-weight:700;cursor:pointer;
+    border:2px solid #cbd5e1;padding:12px 14px;border-radius:8px;
+    font-size:15px;font-weight:700;cursor:pointer;
   }
   .sp-opt:hover{border-color:#e67e22;background:#fff8f0}
   .sp-opt:disabled{opacity:.65;cursor:default}
-  .sp-res{margin-top:10px;padding:12px;border-radius:8px;font-size:13px;line-height:1.6}
+  .sp-res{margin-top:12px;padding:14px;border-radius:8px;font-size:14px;line-height:1.6}
   .sp-res.ok{background:#dcfce7;border:1px solid #22c55e;color:#14532d}
   .sp-res.ng{background:#fee2e2;border:1px solid #ef4444;color:#7f1d1d}
   .sp-res.to{background:#f1f5f9;border:1px solid #94a3b8;color:#334155}
   .sp-exp{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.2);font-size:13px;color:#334155}
-  .sp-close{background:#e2e8f0;color:#475569;font-size:12px;padding:6px 10px;border-radius:6px;margin-top:10px}
 
   input[type="text"],input[type="password"]{font-size:16px;padding:10px;width:80%;max-width:240px;border:2px solid #cbd5e1;border-radius:8px;text-align:center;margin:6px auto;display:block}
   .rank{margin-top:20px;background:#f8f9fa;padding:12px;border-radius:8px;text-align:left;font-size:14px;display:none}
@@ -159,7 +229,7 @@
 
 <div class="box" id="main-box">
   <div class="title-area">
-    <h1>数学チャレンジ 2026問解くまで眠れません（笑）</h1>
+    <h1>数学チャレンジ 2026問解くまで眠れません</h1>
     <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
       参加者
       <span id="m-badge" class="m-badge">1</span>
@@ -187,7 +257,7 @@
     <p style="color:#666">開始まであと…</p>
     <div id="timer">0日 00時間 00分 00秒</div>
     <p style="font-size:12px;color:#888">12月31日 13:11 開始 〜 1月1日 0:00 終了</p>
-    <div class="sync-note" id="sync-note-wait">Firestore接続を確認中...</div>
+    <div class="sync-note" id="sync-note-wait"></div>
     <div class="guide-note"><a href="https://sites.google.com/view/artifex2011-mc2026-explanation/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">チャレンジについての説明はこちら</a></div>
   </div>
 
@@ -209,17 +279,15 @@
       <div class="row"><div><b>[関数]</b> (<span id="f-pt">0</span>問)</div><div><button class="b-f act" onclick="add('func',1)">解いた！</button><button class="b-u act" onclick="add('func',-1)">戻す</button></div></div>
       <div class="row"><div><b>[図形]</b> (<span id="g-pt">0</span>問)</div><div><button class="b-g act" onclick="add('geom',1)">解いた！</button><button class="b-u act" onclick="add('geom',-1)">戻す</button></div></div>
 
-      <div class="row sp-row" id="sp-row">
+      <div class="row gen-row" id="gen-row">
         <div style="text-align:left">
-          <b>[スペシャル問題]</b><br>
-          <span id="sp-sub" style="font-size:11px;color:#64748b">13:30より1時間ごと公開</span>
+          <b>[生成された問題]</b><br>
+          <span id="gen-sub" style="font-size:11px;color:#0284c7">計算問題・スペシャル問題</span>
         </div>
         <div>
-          <button type="button" id="btn-sp" class="b-sp" onclick="toggleSpecial()">開く</button>
+          <button type="button" id="btn-gen" class="b-gen" onclick="openGenMenu()">開く</button>
         </div>
       </div>
-
-      <div id="sp-panel" class="sp-panel"></div>
     </div>
 
     <div class="rank" id="rank-box">
@@ -227,8 +295,56 @@
       <ul id="r-list" style="list-style:none;padding:0;margin:0"></ul>
     </div>
 
-    <div class="sync-note" id="sync-note">Firestore接続を確認中...</div>
+    <div class="sync-note" id="sync-note"></div>
     <div class="guide-note"><a href="https://sites.google.com/view/artifex2011-mc2026-explanation/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">チャレンジについての説明はこちら</a></div>
+  </div>
+</div>
+
+<div id="fs-menu" class="fs-overlay">
+  <div class="fs-inner">
+    <div class="fs-head">
+      <div class="fs-title">生成された問題</div>
+      <button type="button" class="fs-close-btn" onclick="closeGenAll()">閉じる</button>
+    </div>
+    <div class="menu-grid">
+      <button type="button" class="menu-card calc" onclick="openCalcView()">
+        <div class="menu-card-title">計算問題（マークシート）</div>
+        <div class="menu-card-sub">高校受験レベルの計算問題をランダム無限生成。<br>0〜9と「−」のマークシートで回答。正解すると[計算]に自動+1問！</div>
+      </button>
+      <button type="button" class="menu-card spec" onclick="openSpecialView()">
+        <div class="menu-card-title">スペシャル問題</div>
+        <div class="menu-card-sub" id="menu-sp-sub">テスト公開中（制限時間50分）。<br>正解で全体の残り問題数が100問減ります。</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="fs-calc" class="fs-overlay">
+  <div class="fs-inner">
+    <div class="fs-head">
+      <div class="fs-title">計算問題（マークシート）</div>
+      <button type="button" class="fs-close-btn" onclick="closeGenAll()">閉じる</button>
+    </div>
+    <div id="ms-cat" class="ms-cat">高校受験レベル</div>
+    <div id="ms-q" class="ms-q"></div>
+    <div id="ms-format" class="ms-format"></div>
+    <div id="ms-slots" class="ms-slots"></div>
+    <div id="ms-pad" class="ms-pad"></div>
+    <div class="ms-actions">
+      <button type="button" id="ms-btn-check" class="ms-btn-check" onclick="checkCalcAnswer()">解答する</button>
+      <button type="button" class="ms-btn-next" onclick="generateCalcProblem()">次の問題</button>
+    </div>
+    <div id="ms-res" style="display:none"></div>
+  </div>
+</div>
+
+<div id="fs-special" class="fs-overlay">
+  <div class="fs-inner">
+    <div class="fs-head">
+      <div class="fs-title">スペシャル問題</div>
+      <button type="button" class="fs-close-btn" onclick="closeGenAll()">閉じる</button>
+    </div>
+    <div id="sp-panel"></div>
   </div>
 </div>
 
@@ -283,24 +399,29 @@
       <div class="modal-title">管理者画面（全参加者：<span id="adm-count">0</span>人）</div>
       <button type="button" class="modal-close" onclick="closeAdmin()">x</button>
     </div>
+    <div class="adm-reset-wrap">
+      <button type="button" class="btn-reset-all" onclick="resetAllCounts()">問題数オールリセット（全データ初期化）</button>
+    </div>
     <div id="adm-list"></div>
   </div>
 </div>
 
-<div id="ver-btn" class="ver" onclick="openAdminAuth()" title="管理者認証">Ver.4.2</div>
+<div id="ver-btn" class="ver" onclick="openAdminAuth()" title="管理者認証">Ver.5.0 TEST</div>
 
 <script>
 const PASS = "kotoshihariajyuuhuetane";
 const ADMIN_PASS = "riaboku";
-const T_START = new Date("2026-12-31T13:11:00+09:00").getTime();
-const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
-const SP_FIRST = new Date("2026-12-31T13:30:00+09:00").getTime();
+const NOW_INIT = Date.now();
+const T_START = NOW_INIT - 60 * 60 * 1000;
+const T_END = NOW_INIT + 7 * 24 * 60 * 60 * 1000;
+const SP_FIRST = NOW_INIT - 5 * 60 * 1000;
 const SP_STEP_MS = 60 * 60 * 1000;
 const SP_LIMIT_MS = 50 * 60 * 1000;
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
-const STORE_KEY = "m26_fs_v4_2";
+const STORE_KEY = "m26_fs_v5_0_test";
 const DOC_ID = "main";
+const SLOT_LABELS = ["ア", "イ", "ウ"];
 const $ = function(id) { return document.getElementById(id); };
 
 const FB_CONFIG = {
@@ -405,18 +526,23 @@ const SPECIALS = [
   }
 ];
 
-let me = localStorage.getItem("m26_name") || "";
-let myAv = localStorage.getItem("m26_av") || "";
+let me = localStorage.getItem("m26_name_test") || "";
+let myAv = localStorage.getItem("m26_av_test") || "";
 let data = { calc: 0, func: 0, geom: 0, bonus: 0, users: {}, online: {}, avatars: {}, names: {}, sp: {}, blocked: {} };
 let ended = false;
 let timerId = null;
 let hbId = null;
 let cloudEnabled = false;
 let fsBridge = null;
-let spOpen = false;
+let spViewOpen = false;
 let lastSpRenderKey = "";
 let lastSpIndex = -1;
 let adminUnlocked = false;
+
+let curCalc = null;
+let msValues = [];
+let msActiveSlot = 0;
+let msSolved = false;
 
 function sanitizeKey(name) {
   return String(name || "").replace(/[.#$\[\]\/]/g, "_");
@@ -442,6 +568,7 @@ function syncBlockOverlay() {
   if (blocked) {
     blkScreen.classList.add("open");
     if (mainBox) mainBox.style.display = "none";
+    closeGenAll();
     if (timerId) { clearInterval(timerId); timerId = null; }
     if (hbId) { clearInterval(hbId); hbId = null; }
   } else {
@@ -504,7 +631,7 @@ function applyRemoteDoc(val) {
     const mk = sanitizeKey(me);
     if (data.avatars[mk]) {
       myAv = data.avatars[mk];
-      try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+      try { localStorage.setItem("m26_av_test", myAv); } catch (err) {}
     }
     refreshMyUI();
     renderMain();
@@ -537,7 +664,7 @@ function startFirestoreListener() {
       heartbeat();
     }
   }, function() {
-    updateSyncStatus("Firestore読み取りエラー（ルールや接続を確認してください）");
+    updateSyncStatus("Firestore読み取りエラー");
   });
 
   if (me && !isBlockedKey(sanitizeKey(me))) heartbeat();
@@ -546,7 +673,7 @@ function startFirestoreListener() {
 function initFirestore() {
   if (!FB_CONFIG.projectId || !FB_CONFIG.apiKey) {
     cloudEnabled = false;
-    updateSyncStatus("ローカル保存モード（Firestore設定未入力）");
+    updateSyncStatus("");
     return;
   }
 
@@ -595,21 +722,240 @@ function formatRemain(ms) {
   return pad2(h) + "時間 " + pad2(m) + "分 " + pad2(s) + "秒";
 }
 
+window.openGenMenu = function() {
+  if (syncBlockOverlay()) return;
+  closeGenAll();
+  $("fs-menu").classList.add("open");
+};
+
+window.openCalcView = function() {
+  if (syncBlockOverlay()) return;
+  closeGenAll();
+  $("fs-calc").classList.add("open");
+  if (!curCalc) {
+    generateCalcProblem();
+  }
+};
+
+window.openSpecialView = function() {
+  if (syncBlockOverlay()) return;
+  closeGenAll();
+  spViewOpen = true;
+  $("fs-special").classList.add("open");
+  renderSpecial(true);
+};
+
+window.closeGenAll = function() {
+  spViewOpen = false;
+  $("fs-menu").classList.remove("open");
+  $("fs-calc").classList.remove("open");
+  $("fs-special").classList.remove("open");
+};
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randNonZero(min, max) {
+  let v = 0;
+  while (v === 0) v = randInt(min, max);
+  return v;
+}
+
+function buildRandomCalc() {
+  const mode = randInt(0, 4);
+  if (mode === 0) {
+    const x = randInt(-18, 25);
+    const a = randInt(2, 6);
+    const b = randNonZero(-9, 9);
+    const c = randInt(1, a - 1);
+    const d = a * (x + b) - c * x;
+    const bStr = b > 0 ? (" + " + b) : (" - " + Math.abs(b));
+    const cStr = c === 1 ? "x" : (c + "x");
+    return {
+      cat: "一次方程式",
+      q: "方程式 " + a + "(x" + bStr + ") = " + cStr + (d >= 0 ? " + " + d : " - " + Math.abs(d)) + " を解き、x の値を求めなさい。",
+      ans: String(x)
+    };
+  } else if (mode === 1) {
+    const x = randInt(-6, 7);
+    const a = randNonZero(-5, 5);
+    const b = randNonZero(-5, 5);
+    const val = (x + a) * (x + b) - x * x;
+    if (val >= -99 && val <= 99) {
+      const aStr = a > 0 ? (" + " + a) : (" - " + Math.abs(a));
+      const bStr = b > 0 ? (" + " + b) : (" - " + Math.abs(b));
+      return {
+        cat: "式の展開と代入",
+        q: "x = " + x + " のとき、(x" + aStr + ")(x" + bStr + ") - x^2 の値を求めなさい。",
+        ans: String(val)
+      };
+    }
+  } else if (mode === 2) {
+    const p = randInt(-9, 9);
+    const q = randInt(-9, 9);
+    const big = Math.max(p, q);
+    const sumCoeff = -(p + q);
+    const prodCoeff = p * q;
+    let eq = "x^2";
+    if (sumCoeff !== 0) {
+      eq += sumCoeff > 0 ? (" + " + (sumCoeff === 1 ? "" : sumCoeff) + "x") : (" - " + (sumCoeff === -1 ? "" : Math.abs(sumCoeff)) + "x");
+    }
+    if (prodCoeff !== 0) {
+      eq += prodCoeff > 0 ? (" + " + prodCoeff) : (" - " + Math.abs(prodCoeff));
+    }
+    eq += " = 0";
+    return {
+      cat: "二次方程式",
+      q: "二次方程式 " + eq + " の2つの解のうち、大きい方の値を求めなさい。",
+      ans: String(big)
+    };
+  } else if (mode === 3) {
+    const x = randInt(-9, 12);
+    const y = randInt(-9, 12);
+    const a = randInt(2, 4);
+    const b = randNonZero(-3, 3);
+    const c1 = a * x + b * y;
+    const c2 = x + y;
+    const bStr = b > 0 ? (" + " + (b === 1 ? "" : b) + "y") : (" - " + (b === -1 ? "" : Math.abs(b)) + "y");
+    return {
+      cat: "連立方程式",
+      q: "連立方程式\n" + a + "x" + bStr + " = " + c1 + "\nx + y = " + c2 + "\nを解き、x の値を求めなさい。",
+      ans: String(x)
+    };
+  }
+  const m = randInt(2, 9);
+  const n = randInt(2, 6);
+  const k = randInt(1, 5);
+  const ans = m * m - n * n + k;
+  if (ans >= -99 && ans <= 99) {
+    return {
+      cat: "平方根と式の計算",
+      q: "(" + m + " + √" + (n * n) + ")(" + m + " - √" + (n * n) + ") + " + k + " を計算しなさい。",
+      ans: String(ans)
+    };
+  }
+  const x = randInt(-15, 20);
+  const a = randInt(2, 5);
+  const b = randInt(1, 9);
+  return {
+    cat: "一次方程式",
+    q: "方程式 " + a + "x + " + b + " = " + (a * x + b) + " を解きなさい。",
+    ans: String(x)
+  };
+}
+
+window.generateCalcProblem = function() {
+  curCalc = buildRandomCalc();
+  msSolved = false;
+  msValues = new Array(curCalc.ans.length).fill("");
+  msActiveSlot = 0;
+
+  $("ms-cat").textContent = "高校受験レベル・" + curCalc.cat;
+
+  const qEl = $("ms-q");
+  qEl.innerHTML = "";
+  const lines = curCalc.q.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    if (i > 0) qEl.appendChild(document.createElement("br"));
+    qEl.appendChild(document.createTextNode(lines[i]));
+  }
+
+  const labelList = [];
+  for (let i = 0; i < curCalc.ans.length; i++) labelList.push("[" + SLOT_LABELS[i] + "]");
+  $("ms-format").textContent = "解答欄（" + labelList.join("") + "）：符号「−」がある場合は最初の枠に入れてください。";
+
+  $("ms-res").style.display = "none";
+  $("ms-btn-check").disabled = false;
+
+  renderMsSlots();
+  renderMsPad();
+};
+
+function renderMsSlots() {
+  const wrap = $("ms-slots");
+  wrap.innerHTML = "";
+  for (let i = 0; i < msValues.length; i++) {
+    const slot = document.createElement("div");
+    slot.className = "ms-slot" + (i === msActiveSlot ? " active" : "");
+    const lbl = document.createElement("div");
+    lbl.className = "ms-slot-lbl";
+    lbl.textContent = SLOT_LABELS[i];
+    const val = document.createElement("div");
+    val.className = "ms-slot-val";
+    val.textContent = msValues[i] === "-" ? "−" : (msValues[i] === "" ? "□" : msValues[i]);
+    slot.appendChild(lbl);
+    slot.appendChild(val);
+    (function(idx) {
+      slot.onclick = function() {
+        if (msSolved) return;
+        msActiveSlot = idx;
+        renderMsSlots();
+      };
+    })(i);
+    wrap.appendChild(slot);
+  }
+}
+
+function renderMsPad() {
+  const pad = $("ms-pad");
+  pad.innerHTML = "";
+  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "CLR"];
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ms-key" + (k === "-" ? " minus" : (k === "CLR" ? " clr" : ""));
+    btn.textContent = k === "-" ? "−" : (k === "CLR" ? "消去" : k);
+    (function(val) {
+      btn.onclick = function() {
+        if (msSolved) return;
+        if (val === "CLR") {
+          msValues[msActiveSlot] = "";
+        } else {
+          msValues[msActiveSlot] = val;
+          if (msActiveSlot < msValues.length - 1) {
+            msActiveSlot++;
+          }
+        }
+        renderMsSlots();
+      };
+    })(k);
+    pad.appendChild(btn);
+  }
+}
+
+window.checkCalcAnswer = function() {
+  if (!curCalc || msSolved) return;
+  const userStr = msValues.join("");
+  if (userStr.length < curCalc.ans.length) {
+    const res = $("ms-res");
+    res.className = "ms-res ng";
+    res.style.display = "block";
+    res.textContent = "すべての枠を埋めてから「解答する」を押してください。";
+    return;
+  }
+
+  const res = $("ms-res");
+  res.style.display = "block";
+  if (userStr === curCalc.ans) {
+    msSolved = true;
+    $("ms-btn-check").disabled = true;
+    res.className = "ms-res ok";
+    res.textContent = "正解！（答え：" + curCalc.ans.replace("-", "−") + "） [計算]に+1問カウントされました！";
+    add("calc", 1);
+  } else {
+    res.className = "ms-res ng";
+    res.textContent = "不正解です。もう一度計算してマークを直してみてください！";
+  }
+};
+
 function getActiveSpecialIndex(now) {
   if (now < SP_FIRST) return -1;
   const idx = Math.floor((now - SP_FIRST) / SP_STEP_MS);
   if (idx >= SPECIALS.length) return SPECIALS.length - 1;
   return idx;
 }
-
-window.toggleSpecial = function() {
-  if (syncBlockOverlay()) return;
-  const now = Date.now();
-  const idx = getActiveSpecialIndex(now);
-  if (idx < 0) return;
-  spOpen = !spOpen;
-  renderSpecial(true);
-};
 
 window.answerSpecial = function(qIdx, choiceIdx) {
   if (syncBlockOverlay()) return;
@@ -665,32 +1011,27 @@ window.answerSpecial = function(qIdx, choiceIdx) {
 };
 
 function renderSpecial(forceRebuild) {
-  const row = $("sp-row");
-  const sub = $("sp-sub");
-  const btn = $("btn-sp");
   const panel = $("sp-panel");
-  if (!row || !sub || !btn || !panel) return;
+  const menuSub = $("menu-sp-sub");
+  if (!panel) return;
 
   const now = Date.now();
   const idx = getActiveSpecialIndex(now);
+
+  if (idx < 0) {
+    const waitMs = SP_FIRST - now;
+    if (menuSub) menuSub.textContent = "開始まであと " + formatRemain(waitMs);
+    if (!spViewOpen) return;
+    panel.innerHTML = "<div style='padding:20px;text-align:center;color:#475569;font-weight:700'>開始まであと " + formatRemain(waitMs) + "</div>";
+    lastSpRenderKey = "wait";
+    return;
+  }
 
   if (lastSpIndex !== -1 && idx !== lastSpIndex) {
     panel.innerHTML = "";
     lastSpRenderKey = "";
   }
   lastSpIndex = idx;
-
-  if (idx < 0) {
-    const waitMs = SP_FIRST - now;
-    sub.textContent = "13:30 開始（あと " + formatRemain(waitMs) + "）";
-    btn.textContent = "準備中";
-    btn.className = "b-sp-off";
-    btn.disabled = true;
-    panel.classList.remove("open");
-    panel.innerHTML = "";
-    lastSpRenderKey = "wait";
-    return;
-  }
 
   const sp = SPECIALS[idx];
   const startMs = SP_FIRST + idx * SP_STEP_MS;
@@ -700,23 +1041,17 @@ function renderSpecial(forceRebuild) {
   const isAnswered = !!(state && state.answered);
   const isTimeout = !isAnswered && remainMs <= 0;
 
-  btn.disabled = false;
-  btn.className = "b-sp";
-  btn.textContent = spOpen ? "閉じる" : ("第" + sp.id + "問を開く");
-
-  if (isAnswered) {
-    sub.textContent = "第" + sp.id + "問：終了（" + (state.correct ? "正解 -100問" : "不正解") + "）";
-  } else if (isTimeout) {
-    sub.textContent = "第" + sp.id + "問：制限時間終了";
-  } else {
-    sub.textContent = "第" + sp.id + "問 公開中（残り " + formatRemain(remainMs) + "）";
+  if (menuSub) {
+    if (isAnswered) {
+      menuSub.textContent = "第" + sp.id + "問：終了（" + (state.correct ? "正解 -100問" : "不正解") + "）";
+    } else if (isTimeout) {
+      menuSub.textContent = "第" + sp.id + "問：制限時間終了";
+    } else {
+      menuSub.textContent = "第" + sp.id + "問 公開中（残り " + formatRemain(remainMs) + "）";
+    }
   }
 
-  if (!spOpen) {
-    panel.classList.remove("open");
-    return;
-  }
-  panel.classList.add("open");
+  if (!spViewOpen) return;
 
   const renderKey = idx + "_" + (isAnswered ? ("a_" + state.by + "_" + state.choice) : (isTimeout ? "to" : "live"));
   if (!forceRebuild && lastSpRenderKey === renderKey) {
@@ -731,17 +1066,17 @@ function renderSpecial(forceRebuild) {
   panel.innerHTML = "";
 
   const head = document.createElement("div");
-  head.className = "sp-head";
-  const titleWrap = document.createElement("div");
+  head.style.marginBottom = "10px";
   const title = document.createElement("span");
-  title.className = "sp-title";
-  title.textContent = "スペシャル問題 第" + sp.id + "問";
+  title.style.fontWeight = "700";
+  title.style.fontSize = "15px";
+  title.style.color = "#c0392b";
+  title.textContent = "第" + sp.id + "問";
   const cat = document.createElement("span");
   cat.className = "sp-cat";
   cat.textContent = sp.cat;
-  titleWrap.appendChild(title);
-  titleWrap.appendChild(cat);
-  head.appendChild(titleWrap);
+  head.appendChild(title);
+  head.appendChild(cat);
   panel.appendChild(head);
 
   if (!isAnswered && !isTimeout) {
@@ -810,16 +1145,6 @@ function renderSpecial(forceRebuild) {
 
     panel.appendChild(res);
   }
-
-  const closeBtn = document.createElement("button");
-  closeBtn.type = "button";
-  closeBtn.className = "sp-close";
-  closeBtn.textContent = "閉じる";
-  closeBtn.onclick = function() {
-    spOpen = false;
-    renderSpecial(true);
-  };
-  panel.appendChild(closeBtn);
 }
 
 window.openMembers = function() {
@@ -858,6 +1183,55 @@ window.checkAdminAuth = function() {
 
 window.closeAdmin = function() {
   $("modal-admin").classList.remove("open");
+};
+
+window.resetAllCounts = function() {
+  if (!adminUnlocked) return;
+  const ok = confirm("本当に全体の問題数・各参加者の解答数・スペシャル問題の解答状況をすべてリセット（0）しますか？\n※参加者の名前・アイコン・ブロック状態は維持されます。");
+  if (!ok) return;
+
+  const now = Date.now();
+  const nextUsers = {};
+  const uKeys = Object.keys(data.users || {});
+  for (let i = 0; i < uKeys.length; i++) {
+    nextUsers[uKeys[i]] = 0;
+  }
+
+  data.calc = 0;
+  data.func = 0;
+  data.geom = 0;
+  data.bonus = 0;
+  data.users = nextUsers;
+  data.sp = {};
+  saveLocal();
+
+  if (cloudEnabled && fsBridge) {
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
+    fsBridge.runTransaction(fsBridge.db, function(tx) {
+      return tx.get(dRef).then(function(snap) {
+        const cur = snap.exists() ? snap.data() : {};
+        const resetU = {};
+        const keys = Object.keys(cur.users || {});
+        for (let i = 0; i < keys.length; i++) {
+          resetU[keys[i]] = 0;
+        }
+        tx.set(dRef, {
+          calc: 0,
+          func: 0,
+          geom: 0,
+          bonus: 0,
+          users: resetU,
+          sp: {},
+          updatedAt: now
+        }, { merge: true });
+      });
+    }).catch(function() {});
+  }
+
+  renderMain();
+  renderAdminList();
+  renderSpecial(true);
+  alert("すべての問題数とスペシャル問題の状況をリセットしました。");
 };
 
 window.setUserBlocked = function(targetKey, shouldBlock) {
@@ -1028,14 +1402,14 @@ window.saveRename = function() {
   if (oldKey in data.names) delete data.names[oldKey];
 
   me = nextName;
-  localStorage.setItem("m26_name", me);
+  localStorage.setItem("m26_name_test", me);
   data.users[nextKey] = oldPt;
   data.online[nextKey] = now;
   data.names[nextKey] = me;
   if (oldAv) {
     myAv = oldAv;
     data.avatars[nextKey] = oldAv;
-    try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+    try { localStorage.setItem("m26_av_test", myAv); } catch (err) {}
   }
 
   saveLocal();
@@ -1154,7 +1528,7 @@ $("av-file").addEventListener("change", function(e) {
   compressImage(file, function(dataUrl) {
     if (!dataUrl) return;
     myAv = dataUrl;
-    try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+    try { localStorage.setItem("m26_av_test", myAv); } catch (err) {}
     showPrev(myAv);
     if (me) {
       const mk = sanitizeKey(me);
@@ -1338,6 +1712,7 @@ function renderMain() {
   if (ended || reached) {
     $("solve-area").style.display = "none";
     $("rank-box").style.display = "block";
+    closeGenAll();
     renderRank();
   } else {
     $("solve-area").style.display = "block";
@@ -1425,7 +1800,7 @@ function tick() {
   } else if (now < T_END) {
     ended = false;
     showScreen("main");
-    $("end-bar").textContent = "終了まであと: " + formatRemain(T_END - now);
+    $("end-bar").textContent = "【テストモード】終了まであと: " + formatRemain(T_END - now);
     renderMain();
     renderSpecial(false);
   } else {
@@ -1471,14 +1846,14 @@ $("btn-in").addEventListener("click", function() {
   $("err").textContent = "";
   me = name;
   const mk = sanitizeKey(me);
-  localStorage.setItem("m26_name", me);
+  localStorage.setItem("m26_name_test", me);
   if (isBlockedKey(mk)) {
     syncBlockOverlay();
     return;
   }
   data.names[mk] = me;
   if (myAv) {
-    localStorage.setItem("m26_av", myAv);
+    localStorage.setItem("m26_av_test", myAv);
     data.avatars[mk] = myAv;
   }
   if (typeof data.users[mk] !== "number") data.users[mk] = 0;
@@ -1504,7 +1879,7 @@ window.addEventListener("storage", function(ev) {
     const mk = sanitizeKey(me);
     if (data.avatars[mk]) {
       myAv = data.avatars[mk];
-      try { localStorage.setItem("m26_av", myAv); } catch (err) {}
+      try { localStorage.setItem("m26_av_test", myAv); } catch (err) {}
     }
     refreshMyUI();
     renderMain();
