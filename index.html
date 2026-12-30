@@ -116,7 +116,6 @@
 
   .gen-row{border-color:#bae6fd;background:#f0f9ff}
 
-  /* 全画面オーバーレイ（計算問題・スペシャル問題・選択メニュー共通） */
   .fs-overlay{
     display:none;position:fixed;inset:0;
     background:#f8fafc;z-index:300;
@@ -151,7 +150,6 @@
   .menu-card-title{font-size:17px;font-weight:700;color:#1e293b;margin-bottom:6px}
   .menu-card-sub{font-size:12px;color:#475569;line-height:1.5}
 
-  /* マークシート計算問題 */
   .ms-cat{display:inline-block;background:#ccfbf1;color:#0f766e;font-size:12px;padding:3px 10px;border-radius:12px;font-weight:700;margin-bottom:8px}
   .ms-q{
     font-size:17px;font-weight:700;line-height:1.7;color:#0f172a;
@@ -189,7 +187,6 @@
   .ms-res.ok{background:#dcfce7;border:1px solid #22c55e;color:#14532d}
   .ms-res.ng{background:#fee2e2;border:1px solid #ef4444;color:#7f1d1d}
 
-  /* スペシャル問題 */
   .sp-cat{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;margin-left:6px}
   .sp-timer{font-size:12px;font-weight:700;color:#d35400;background:#fff;border:1px solid #f5c6cb;padding:4px 8px;border-radius:8px;margin-bottom:10px;display:inline-block}
   .sp-q{font-size:15px;line-height:1.7;color:#2c3e50;margin:8px 0 14px}
@@ -234,7 +231,7 @@
 
 <div class="box" id="main-box">
   <div class="title-area">
-    <h1>数学チャレンジ 2026問解くまで眠れません(笑)</h1>
+    <h1>数学チャレンジ 2026問解くまで眠れません</h1>
     <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
       参加者
       <span id="m-badge" class="m-badge">1</span>
@@ -305,7 +302,6 @@
   </div>
 </div>
 
-<!-- 全画面：無限生成問題 選択メニュー -->
 <div id="fs-menu" class="fs-overlay">
   <div class="fs-inner">
     <div class="fs-head">
@@ -325,7 +321,6 @@
   </div>
 </div>
 
-<!-- 全画面：計算問題（自動生成） -->
 <div id="fs-calc" class="fs-overlay">
   <div class="fs-inner">
     <div class="fs-head">
@@ -345,7 +340,6 @@
   </div>
 </div>
 
-<!-- 全画面：スペシャル問題 -->
 <div id="fs-special" class="fs-overlay">
   <div class="fs-inner">
     <div class="fs-head">
@@ -545,15 +539,28 @@ let spViewOpen = false;
 let lastSpRenderKey = "";
 let lastSpIndex = -1;
 let adminUnlocked = false;
+let blockOpInFlight = false;
 
-// マークシート計算問題の状態
 let curCalc = null;
 let msValues = [];
 let msActiveSlot = 0;
 let msSolved = false;
 
 function sanitizeKey(name) {
-  return String(name || "").replace(/[.#$\[\]\/]/g, "_");
+  return String(name || "").trim().replace(/[.#$\[\]\/]/g, "_");
+}
+
+function normalizeBlockedMap(rawBlk) {
+  const out = {};
+  if (!rawBlk || typeof rawBlk !== "object") return out;
+  const ks = Object.keys(rawBlk);
+  for (let i = 0; i < ks.length; i++) {
+    const cleanK = sanitizeKey(ks[i]);
+    if (cleanK && rawBlk[ks[i]] === true) {
+      out[cleanK] = true;
+    }
+  }
+  return out;
 }
 
 function displayNameForKey(k) {
@@ -564,8 +571,9 @@ function displayNameForKey(k) {
 }
 
 function isBlockedKey(k) {
-  if (!k || !data.blocked) return false;
-  return !!data.blocked[k];
+  const cleanK = sanitizeKey(k);
+  if (!cleanK || !data.blocked) return false;
+  return data.blocked[cleanK] === true;
 }
 
 function syncBlockOverlay() {
@@ -582,6 +590,9 @@ function syncBlockOverlay() {
   } else {
     blkScreen.classList.remove("open");
     if (mainBox) mainBox.style.display = "block";
+    if (me && !timerId) {
+      startLoops();
+    }
   }
   return blocked;
 }
@@ -605,7 +616,7 @@ function loadLocal() {
       data.avatars = parsed.avatars || {};
       data.names = parsed.names || {};
       data.sp = parsed.sp || {};
-      data.blocked = parsed.blocked || {};
+      data.blocked = normalizeBlockedMap(parsed.blocked);
     }
   } catch (e) {}
 }
@@ -627,7 +638,9 @@ function applyRemoteDoc(val) {
   data.avatars = val.avatars || {};
   data.names = val.names || {};
   data.sp = val.sp || {};
-  data.blocked = val.blocked || {};
+  if (!blockOpInFlight) {
+    data.blocked = normalizeBlockedMap(val.blocked);
+  }
   saveLocal();
 
   if (syncBlockOverlay()) {
@@ -730,7 +743,6 @@ function formatRemain(ms) {
   return pad2(h) + "時間 " + pad2(m) + "分 " + pad2(s) + "秒";
 }
 
-// ===== 全画面オーバーレイ管理 =====
 window.openGenMenu = function() {
   if (syncBlockOverlay()) return;
   closeGenAll();
@@ -761,7 +773,6 @@ window.closeGenAll = function() {
   $("fs-special").classList.remove("open");
 };
 
-// ===== 高校受験レベル計算問題の無限ランダム生成 =====
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -960,7 +971,6 @@ window.checkCalcAnswer = function() {
   }
 };
 
-// ===== スペシャル問題 =====
 function getActiveSpecialIndex(now) {
   if (now < SP_FIRST) return -1;
   const idx = Math.floor((now - SP_FIRST) / SP_STEP_MS);
@@ -1001,8 +1011,8 @@ window.answerSpecial = function(qIdx, choiceIdx) {
     fsBridge.runTransaction(fsBridge.db, function(tx) {
       return tx.get(dRef).then(function(snap) {
         const cur = snap.exists() ? snap.data() : {};
-        const blk = cur.blocked || {};
-        if (blk[sanitizeKey(me)]) return;
+        const blk = normalizeBlockedMap(cur.blocked);
+        if (blk[sanitizeKey(me)] === true) return;
         const spMap = Object.assign({}, cur.sp || {});
         if (spMap[key] && spMap[key].answered) return;
         spMap[key] = rec;
@@ -1196,7 +1206,6 @@ window.closeAdmin = function() {
   $("modal-admin").classList.remove("open");
 };
 
-// ===== 開発者権限：問題数オールリセット =====
 window.resetAllCounts = function() {
   if (!adminUnlocked) return;
   const ok = confirm("本当に全体の問題数・各参加者の解答数・スペシャル問題の解答状況をすべてリセット（0）しますか？\n※参加者の名前・アイコン・ブロック状態は維持されます。");
@@ -1247,35 +1256,50 @@ window.resetAllCounts = function() {
 };
 
 window.setUserBlocked = function(targetKey, shouldBlock) {
-  if (!targetKey) return;
+  const cleanK = sanitizeKey(targetKey);
+  if (!cleanK || blockOpInFlight) return;
+  blockOpInFlight = true;
   const now = Date.now();
-  if (!data.blocked) data.blocked = {};
-  if (shouldBlock) {
-    data.blocked[targetKey] = true;
-  } else {
-    delete data.blocked[targetKey];
-  }
-  saveLocal();
+
+  const applyBlkToLocal = function(blkMap) {
+    data.blocked = normalizeBlockedMap(blkMap);
+    saveLocal();
+    renderAdminList();
+    renderOnline();
+    syncBlockOverlay();
+  };
 
   if (cloudEnabled && fsBridge) {
     const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
     fsBridge.runTransaction(fsBridge.db, function(tx) {
       return tx.get(dRef).then(function(snap) {
         const cur = snap.exists() ? snap.data() : {};
-        const blk = Object.assign({}, cur.blocked || {});
+        const blk = normalizeBlockedMap(cur.blocked);
         if (shouldBlock) {
-          blk[targetKey] = true;
+          blk[cleanK] = true;
         } else {
-          delete blk[targetKey];
+          delete blk[cleanK];
         }
         tx.set(dRef, { blocked: blk, updatedAt: now }, { merge: true });
+        return blk;
       });
-    }).catch(function() {});
+    }).then(function(confirmedBlk) {
+      blockOpInFlight = false;
+      applyBlkToLocal(confirmedBlk);
+    }).catch(function() {
+      blockOpInFlight = false;
+      const fallbackBlk = normalizeBlockedMap(data.blocked);
+      if (shouldBlock) fallbackBlk[cleanK] = true;
+      else delete fallbackBlk[cleanK];
+      applyBlkToLocal(fallbackBlk);
+    });
+  } else {
+    const nextBlk = normalizeBlockedMap(data.blocked);
+    if (shouldBlock) nextBlk[cleanK] = true;
+    else delete nextBlk[cleanK];
+    blockOpInFlight = false;
+    applyBlkToLocal(nextBlk);
   }
-
-  renderAdminList();
-  renderOnline();
-  syncBlockOverlay();
 };
 
 function getAllRegisteredKeys() {
@@ -1284,7 +1308,8 @@ function getAllRegisteredKeys() {
     if (!obj) return;
     const ks = Object.keys(obj);
     for (let i = 0; i < ks.length; i++) {
-      if (ks[i]) map[ks[i]] = true;
+      const cleanK = sanitizeKey(ks[i]);
+      if (cleanK) map[cleanK] = true;
     }
   };
   addKeys(data.names);
@@ -1350,6 +1375,7 @@ function renderAdminList() {
 
     const actBtn = document.createElement("button");
     actBtn.type = "button";
+    actBtn.disabled = blockOpInFlight;
     if (isBlk) {
       actBtn.className = "btn-unblk";
       actBtn.textContent = "解除";
@@ -1750,8 +1776,8 @@ window.add = function(type, delta) {
     fsBridge.runTransaction(fsBridge.db, function(tx) {
       return tx.get(dRef).then(function(snap) {
         const cur = snap.exists() ? snap.data() : {};
-        const blk = cur.blocked || {};
-        if (blk[mk]) return;
+        const blk = normalizeBlockedMap(cur.blocked);
+        if (blk[mk] === true) return;
         const cVal = Number(cur.calc) || 0;
         const fVal = Number(cur.func) || 0;
         const gVal = Number(cur.geom) || 0;
