@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数学チャレンジ 2026 (Ver.5.0 テスト用)</title>
+<title>数学チャレンジ 2026 (Ver.5.0)</title>
 <style>
   body{font-family:sans-serif;text-align:center;background:#f4f7f6;color:#333;padding:16px;margin:0}
   .box{max-width:500px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,.1);position:relative;padding-bottom:36px}
@@ -109,11 +109,14 @@
   .b-login{background:#2ecc71;font-size:16px;padding:12px 24px;margin-top:10px}
   .b-c{background:#3498db}.b-f{background:#9b59b6}.b-g{background:#e67e22}
   .b-gen{background:linear-gradient(135deg,#0f766e,#0284c7);box-shadow:0 2px 6px rgba(2,132,199,.3)}
+  .b-sp{background:linear-gradient(135deg,#e74c3c,#d35400);box-shadow:0 2px 6px rgba(231,76,60,.3)}
+  .b-sp-off{background:#94a3b8;cursor:default}
   .b-u{background:#e0e6ed;color:#333;font-size:12px;margin-left:5px}
   .b-save{background:#2980b9;padding:9px 16px;margin-top:10px}
 
   .gen-row{border-color:#bae6fd;background:#f0f9ff}
 
+  /* 全画面オーバーレイ（計算問題・スペシャル問題・選択メニュー共通） */
   .fs-overlay{
     display:none;position:fixed;inset:0;
     background:#f8fafc;z-index:300;
@@ -148,6 +151,7 @@
   .menu-card-title{font-size:17px;font-weight:700;color:#1e293b;margin-bottom:6px}
   .menu-card-sub{font-size:12px;color:#475569;line-height:1.5}
 
+  /* マークシート計算問題 */
   .ms-cat{display:inline-block;background:#ccfbf1;color:#0f766e;font-size:12px;padding:3px 10px;border-radius:12px;font-weight:700;margin-bottom:8px}
   .ms-q{
     font-size:17px;font-weight:700;line-height:1.7;color:#0f172a;
@@ -185,6 +189,7 @@
   .ms-res.ok{background:#dcfce7;border:1px solid #22c55e;color:#14532d}
   .ms-res.ng{background:#fee2e2;border:1px solid #ef4444;color:#7f1d1d}
 
+  /* スペシャル問題 */
   .sp-cat{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;padding:2px 8px;border-radius:12px;font-weight:700;margin-left:6px}
   .sp-timer{font-size:12px;font-weight:700;color:#d35400;background:#fff;border:1px solid #f5c6cb;padding:4px 8px;border-radius:8px;margin-bottom:10px;display:inline-block}
   .sp-q{font-size:15px;line-height:1.7;color:#2c3e50;margin:8px 0 14px}
@@ -281,8 +286,8 @@
 
       <div class="row gen-row" id="gen-row">
         <div style="text-align:left">
-          <b>[生成された問題]</b><br>
-          <span id="gen-sub" style="font-size:11px;color:#0284c7">計算問題・スペシャル問題</span>
+          <b>[無限生成問題]</b><br>
+          <span id="gen-sub" style="font-size:11px;color:#0284c7">計算問題（自動生成）・スペシャル問題</span>
         </div>
         <div>
           <button type="button" id="btn-gen" class="b-gen" onclick="openGenMenu()">開く</button>
@@ -300,29 +305,31 @@
   </div>
 </div>
 
+<!-- 全画面：無限生成問題 選択メニュー -->
 <div id="fs-menu" class="fs-overlay">
   <div class="fs-inner">
     <div class="fs-head">
-      <div class="fs-title">生成された問題</div>
+      <div class="fs-title">無限生成問題</div>
       <button type="button" class="fs-close-btn" onclick="closeGenAll()">閉じる</button>
     </div>
     <div class="menu-grid">
       <button type="button" class="menu-card calc" onclick="openCalcView()">
-        <div class="menu-card-title">計算問題（マークシート）</div>
+        <div class="menu-card-title">計算問題（自動生成）</div>
         <div class="menu-card-sub">高校受験レベルの計算問題をランダム無限生成。<br>0〜9と「−」のマークシートで回答。正解すると[計算]に自動+1問！</div>
       </button>
       <button type="button" class="menu-card spec" onclick="openSpecialView()">
         <div class="menu-card-title">スペシャル問題</div>
-        <div class="menu-card-sub" id="menu-sp-sub">テスト公開中（制限時間50分）。<br>正解で全体の残り問題数が100問減ります。</div>
+        <div class="menu-card-sub" id="menu-sp-sub">12/31 13:30より1時間ごとに全10問公開（各50分）。<br>正解で全体の残り問題数が100問減ります。</div>
       </button>
     </div>
   </div>
 </div>
 
+<!-- 全画面：計算問題（自動生成） -->
 <div id="fs-calc" class="fs-overlay">
   <div class="fs-inner">
     <div class="fs-head">
-      <div class="fs-title">計算問題（マークシート）</div>
+      <div class="fs-title">計算問題（自動生成）</div>
       <button type="button" class="fs-close-btn" onclick="closeGenAll()">閉じる</button>
     </div>
     <div id="ms-cat" class="ms-cat">高校受験レベル</div>
@@ -338,6 +345,7 @@
   </div>
 </div>
 
+<!-- 全画面：スペシャル問題 -->
 <div id="fs-special" class="fs-overlay">
   <div class="fs-inner">
     <div class="fs-head">
@@ -406,20 +414,19 @@
   </div>
 </div>
 
-<div id="ver-btn" class="ver" onclick="openAdminAuth()" title="管理者認証">Ver.5.0 TEST</div>
+<div id="ver-btn" class="ver" onclick="openAdminAuth()" title="管理者認証">Ver.5.0</div>
 
 <script>
 const PASS = "kotoshihariajyuuhuetane";
 const ADMIN_PASS = "riaboku";
-const NOW_INIT = Date.now();
-const T_START = NOW_INIT - 60 * 60 * 1000;
-const T_END = NOW_INIT + 7 * 24 * 60 * 60 * 1000;
-const SP_FIRST = NOW_INIT - 5 * 60 * 1000;
+const T_START = new Date("2026-12-30T13:11:00+09:00").getTime();
+const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
+const SP_FIRST = new Date("2026-12-31T13:30:00+09:00").getTime();
 const SP_STEP_MS = 60 * 60 * 1000;
 const SP_LIMIT_MS = 50 * 60 * 1000;
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
-const STORE_KEY = "m26_fs_v5_0_test";
+const STORE_KEY = "m26_fs_v5_0";
 const DOC_ID = "main";
 const SLOT_LABELS = ["ア", "イ", "ウ"];
 const $ = function(id) { return document.getElementById(id); };
@@ -526,8 +533,8 @@ const SPECIALS = [
   }
 ];
 
-let me = localStorage.getItem("m26_name_test") || "";
-let myAv = localStorage.getItem("m26_av_test") || "";
+let me = localStorage.getItem("m26_name") || "";
+let myAv = localStorage.getItem("m26_av") || "";
 let data = { calc: 0, func: 0, geom: 0, bonus: 0, users: {}, online: {}, avatars: {}, names: {}, sp: {}, blocked: {} };
 let ended = false;
 let timerId = null;
@@ -539,6 +546,7 @@ let lastSpRenderKey = "";
 let lastSpIndex = -1;
 let adminUnlocked = false;
 
+// マークシート計算問題の状態
 let curCalc = null;
 let msValues = [];
 let msActiveSlot = 0;
@@ -631,7 +639,7 @@ function applyRemoteDoc(val) {
     const mk = sanitizeKey(me);
     if (data.avatars[mk]) {
       myAv = data.avatars[mk];
-      try { localStorage.setItem("m26_av_test", myAv); } catch (err) {}
+      try { localStorage.setItem("m26_av", myAv); } catch (err) {}
     }
     refreshMyUI();
     renderMain();
@@ -664,7 +672,7 @@ function startFirestoreListener() {
       heartbeat();
     }
   }, function() {
-    updateSyncStatus("Firestore読み取りエラー");
+    updateSyncStatus("Firestore読み取りエラー（ルールや接続を確認してください）");
   });
 
   if (me && !isBlockedKey(sanitizeKey(me))) heartbeat();
@@ -722,6 +730,7 @@ function formatRemain(ms) {
   return pad2(h) + "時間 " + pad2(m) + "分 " + pad2(s) + "秒";
 }
 
+// ===== 全画面オーバーレイ管理 =====
 window.openGenMenu = function() {
   if (syncBlockOverlay()) return;
   closeGenAll();
@@ -752,6 +761,7 @@ window.closeGenAll = function() {
   $("fs-special").classList.remove("open");
 };
 
+// ===== 高校受験レベル計算問題の無限ランダム生成 =====
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -950,6 +960,7 @@ window.checkCalcAnswer = function() {
   }
 };
 
+// ===== スペシャル問題 =====
 function getActiveSpecialIndex(now) {
   if (now < SP_FIRST) return -1;
   const idx = Math.floor((now - SP_FIRST) / SP_STEP_MS);
@@ -1020,9 +1031,9 @@ function renderSpecial(forceRebuild) {
 
   if (idx < 0) {
     const waitMs = SP_FIRST - now;
-    if (menuSub) menuSub.textContent = "開始まであと " + formatRemain(waitMs);
+    if (menuSub) menuSub.textContent = "13:30 開始（あと " + formatRemain(waitMs) + "）";
     if (!spViewOpen) return;
-    panel.innerHTML = "<div style='padding:20px;text-align:center;color:#475569;font-weight:700'>開始まであと " + formatRemain(waitMs) + "</div>";
+    panel.innerHTML = "<div style='padding:20px;text-align:center;color:#475569;font-weight:700'>スペシャル問題は 12月31日 13:30 から開始します。<br>（あと " + formatRemain(waitMs) + "）</div>";
     lastSpRenderKey = "wait";
     return;
   }
@@ -1185,6 +1196,7 @@ window.closeAdmin = function() {
   $("modal-admin").classList.remove("open");
 };
 
+// ===== 開発者権限：問題数オールリセット =====
 window.resetAllCounts = function() {
   if (!adminUnlocked) return;
   const ok = confirm("本当に全体の問題数・各参加者の解答数・スペシャル問題の解答状況をすべてリセット（0）しますか？\n※参加者の名前・アイコン・ブロック状態は維持されます。");
@@ -1402,14 +1414,14 @@ window.saveRename = function() {
   if (oldKey in data.names) delete data.names[oldKey];
 
   me = nextName;
-  localStorage.setItem("m26_name_test", me);
+  localStorage.setItem("m26_name", me);
   data.users[nextKey] = oldPt;
   data.online[nextKey] = now;
   data.names[nextKey] = me;
   if (oldAv) {
     myAv = oldAv;
     data.avatars[nextKey] = oldAv;
-    try { localStorage.setItem("m26_av_test", myAv); } catch (err) {}
+    try { localStorage.setItem("m26_av", myAv); } catch (err) {}
   }
 
   saveLocal();
@@ -1528,7 +1540,7 @@ $("av-file").addEventListener("change", function(e) {
   compressImage(file, function(dataUrl) {
     if (!dataUrl) return;
     myAv = dataUrl;
-    try { localStorage.setItem("m26_av_test", myAv); } catch (err) {}
+    try { localStorage.setItem("m26_av", myAv); } catch (err) {}
     showPrev(myAv);
     if (me) {
       const mk = sanitizeKey(me);
@@ -1800,7 +1812,7 @@ function tick() {
   } else if (now < T_END) {
     ended = false;
     showScreen("main");
-    $("end-bar").textContent = "【テストモード】終了まであと: " + formatRemain(T_END - now);
+    $("end-bar").textContent = "終了まであと: " + formatRemain(T_END - now);
     renderMain();
     renderSpecial(false);
   } else {
@@ -1846,14 +1858,14 @@ $("btn-in").addEventListener("click", function() {
   $("err").textContent = "";
   me = name;
   const mk = sanitizeKey(me);
-  localStorage.setItem("m26_name_test", me);
+  localStorage.setItem("m26_name", me);
   if (isBlockedKey(mk)) {
     syncBlockOverlay();
     return;
   }
   data.names[mk] = me;
   if (myAv) {
-    localStorage.setItem("m26_av_test", myAv);
+    localStorage.setItem("m26_av", myAv);
     data.avatars[mk] = myAv;
   }
   if (typeof data.users[mk] !== "number") data.users[mk] = 0;
@@ -1879,7 +1891,7 @@ window.addEventListener("storage", function(ev) {
     const mk = sanitizeKey(me);
     if (data.avatars[mk]) {
       myAv = data.avatars[mk];
-      try { localStorage.setItem("m26_av_test", myAv); } catch (err) {}
+      try { localStorage.setItem("m26_av", myAv); } catch (err) {}
     }
     refreshMyUI();
     renderMain();
