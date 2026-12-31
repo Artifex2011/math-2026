@@ -76,7 +76,12 @@
   .dot-on{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block}
   .dot-off{width:7px;height:7px;border-radius:50%;background:#94a3b8;display:inline-block}
 
-  .adm-reset-wrap{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;text-align:center}
+  .adm-panel-box{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;text-align:center}
+  .adm-sp-status{font-size:12px;font-weight:700;color:#1e293b;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px;margin-bottom:8px}
+  .adm-sp-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+  .btn-ff-next{background:#0284c7;color:#fff;font-size:12px;padding:8px 12px;border-radius:8px;flex:1;min-width:130px}
+  .btn-ff-prev{background:#475569;color:#fff;font-size:12px;padding:8px 10px;border-radius:8px}
+  .btn-ff-clr{background:#94a3b8;color:#fff;font-size:12px;padding:8px 10px;border-radius:8px}
   .btn-reset-all{
     width:100%;background:#b91c1c;color:#fff;font-size:13px;font-weight:700;
     padding:10px 14px;border-radius:8px;cursor:pointer;
@@ -231,7 +236,7 @@
 
 <div class="box" id="main-box">
   <div class="title-area">
-    <h1>数学チャレンジ 2026問解くまで眠れません（笑）</h1>
+    <h1>数学チャレンジ 2026問解くまで眠れません！</h1>
     <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
       参加者
       <span id="m-badge" class="m-badge">1</span>
@@ -401,7 +406,13 @@
       <div class="modal-title">管理者画面（全参加者：<span id="adm-count">0</span>人）</div>
       <button type="button" class="modal-close" onclick="closeAdmin()">x</button>
     </div>
-    <div class="adm-reset-wrap">
+    <div class="adm-panel-box">
+      <div id="adm-sp-status" class="adm-sp-status">スペシャル問題：確認中</div>
+      <div class="adm-sp-btns">
+        <button type="button" class="btn-ff-next" onclick="stepSpecialSkip(1)">次の問題へ早送り</button>
+        <button type="button" class="btn-ff-prev" onclick="stepSpecialSkip(-1)">1問戻す</button>
+        <button type="button" class="btn-ff-clr" onclick="resetSpecialSkip()">早送り解除</button>
+      </div>
       <button type="button" class="btn-reset-all" onclick="resetAllCounts()">問題数オールリセット（全データ初期化）</button>
     </div>
     <div id="adm-list"></div>
@@ -529,7 +540,7 @@ const SPECIALS = [
 
 let me = localStorage.getItem("m26_name") || "";
 let myAv = localStorage.getItem("m26_av") || "";
-let data = { calc: 0, func: 0, geom: 0, bonus: 0, users: {}, online: {}, avatars: {}, names: {}, sp: {}, blocked: {} };
+let data = { calc: 0, func: 0, geom: 0, bonus: 0, spSkip: 0, users: {}, online: {}, avatars: {}, names: {}, sp: {}, blocked: {} };
 let ended = false;
 let timerId = null;
 let hbId = null;
@@ -611,6 +622,7 @@ function loadLocal() {
       data.func = Number(parsed.func) || 0;
       data.geom = Number(parsed.geom) || 0;
       data.bonus = Number(parsed.bonus) || 0;
+      data.spSkip = Number(parsed.spSkip) || 0;
       data.users = parsed.users || {};
       data.online = parsed.online || {};
       data.avatars = parsed.avatars || {};
@@ -633,6 +645,7 @@ function applyRemoteDoc(val) {
   data.func = Number(val.func) || 0;
   data.geom = Number(val.geom) || 0;
   data.bonus = Number(val.bonus) || 0;
+  data.spSkip = Number(val.spSkip) || 0;
   data.users = val.users || {};
   data.online = val.online || {};
   data.avatars = val.avatars || {};
@@ -644,7 +657,10 @@ function applyRemoteDoc(val) {
   saveLocal();
 
   if (syncBlockOverlay()) {
-    if (adminUnlocked) renderAdminList();
+    if (adminUnlocked) {
+      updateAdminSpStatus();
+      renderAdminList();
+    }
     return;
   }
 
@@ -660,6 +676,7 @@ function applyRemoteDoc(val) {
     renderSpecial(true);
   }
   if (adminUnlocked) {
+    updateAdminSpStatus();
     renderAdminList();
   }
 }
@@ -971,12 +988,48 @@ window.checkCalcAnswer = function() {
   }
 };
 
+function getEffectiveSpFirst() {
+  const skipSteps = Number(data.spSkip) || 0;
+  return SP_FIRST - skipSteps * SP_STEP_MS;
+}
+
 function getActiveSpecialIndex(now) {
-  if (now < SP_FIRST) return -1;
-  const idx = Math.floor((now - SP_FIRST) / SP_STEP_MS);
+  const effFirst = getEffectiveSpFirst();
+  if (now < effFirst) return -1;
+  const idx = Math.floor((now - effFirst) / SP_STEP_MS);
   if (idx >= SPECIALS.length) return SPECIALS.length - 1;
   return idx;
 }
+
+function updateAdminSpStatus() {
+  const el = $("adm-sp-status");
+  if (!el) return;
+  const now = Date.now();
+  const idx = getActiveSpecialIndex(now);
+  const skip = Number(data.spSkip) || 0;
+  const label = idx < 0 ? "開始前（第1問待機中）" : ("第" + SPECIALS[idx].id + "問 / 全" + SPECIALS.length + "問");
+  el.textContent = "スペシャル問題：" + label + "（早送り：+" + skip + "問分）";
+}
+
+function applySpSkipValue(nextSkip) {
+  const clamped = Math.max(0, Math.min(SPECIALS.length, Number(nextSkip) || 0));
+  const now = Date.now();
+  data.spSkip = clamped;
+  saveLocal();
+  pushFirestoreMerge({ spSkip: clamped, updatedAt: now });
+  updateAdminSpStatus();
+  renderSpecial(true);
+}
+
+window.stepSpecialSkip = function(delta) {
+  if (!adminUnlocked) return;
+  applySpSkipValue((Number(data.spSkip) || 0) + delta);
+};
+
+window.resetSpecialSkip = function() {
+  if (!adminUnlocked) return;
+  applySpSkipValue(0);
+};
 
 window.answerSpecial = function(qIdx, choiceIdx) {
   if (syncBlockOverlay()) return;
@@ -987,7 +1040,7 @@ window.answerSpecial = function(qIdx, choiceIdx) {
     renderSpecial(true);
     return;
   }
-  const startMs = SP_FIRST + qIdx * SP_STEP_MS;
+  const startMs = getEffectiveSpFirst() + qIdx * SP_STEP_MS;
   if (now >= startMs + SP_LIMIT_MS) {
     renderSpecial(true);
     return;
@@ -1040,7 +1093,7 @@ function renderSpecial(forceRebuild) {
   const idx = getActiveSpecialIndex(now);
 
   if (idx < 0) {
-    const waitMs = SP_FIRST - now;
+    const waitMs = getEffectiveSpFirst() - now;
     if (menuSub) menuSub.textContent = "13:30 開始（あと " + formatRemain(waitMs) + "）";
     if (!spViewOpen) return;
     panel.innerHTML = "<div style='padding:20px;text-align:center;color:#475569;font-weight:700'>スペシャル問題は 12月31日 13:30 から開始します。<br>（あと " + formatRemain(waitMs) + "）</div>";
@@ -1055,7 +1108,7 @@ function renderSpecial(forceRebuild) {
   lastSpIndex = idx;
 
   const sp = SPECIALS[idx];
-  const startMs = SP_FIRST + idx * SP_STEP_MS;
+  const startMs = getEffectiveSpFirst() + idx * SP_STEP_MS;
   const remainMs = Math.max(0, (startMs + SP_LIMIT_MS) - now);
   const key = "q" + sp.id;
   const state = (data.sp && data.sp[key]) ? data.sp[key] : null;
@@ -1198,6 +1251,7 @@ window.checkAdminAuth = function() {
   }
   adminUnlocked = true;
   closeAdminAuth();
+  updateAdminSpStatus();
   renderAdminList();
   $("modal-admin").classList.add("open");
 };
@@ -1222,6 +1276,7 @@ window.resetAllCounts = function() {
   data.func = 0;
   data.geom = 0;
   data.bonus = 0;
+  data.spSkip = 0;
   data.users = nextUsers;
   data.sp = {};
   saveLocal();
@@ -1241,6 +1296,7 @@ window.resetAllCounts = function() {
           func: 0,
           geom: 0,
           bonus: 0,
+          spSkip: 0,
           users: resetU,
           sp: {},
           updatedAt: now
@@ -1249,6 +1305,7 @@ window.resetAllCounts = function() {
     }).catch(function() {});
   }
 
+  updateAdminSpStatus();
   renderMain();
   renderAdminList();
   renderSpecial(true);
