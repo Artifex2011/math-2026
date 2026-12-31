@@ -236,7 +236,7 @@
 
 <div class="box" id="main-box">
   <div class="title-area">
-    <h1>数学チャレンジ 2026問解くまで眠れません！</h1>
+    <h1>数学チャレンジ 2026問解くまで眠れません</h1>
     <button type="button" id="btn-members" class="btn-members" onclick="openMembers()">
       参加者
       <span id="m-badge" class="m-badge">1</span>
@@ -429,6 +429,8 @@ const T_END = new Date("2027-01-01T00:00:00+09:00").getTime();
 const SP_FIRST = new Date("2026-12-31T13:30:00+09:00").getTime();
 const SP_STEP_MS = 60 * 60 * 1000;
 const SP_LIMIT_MS = 50 * 60 * 1000;
+const SYNC_INTERVAL_MS = 5 * 60 * 1000;
+const HEARTBEAT_INTERVAL_MS = 60 * 60 * 1000;
 const GOAL = 2026;
 const ONLINE_TTL = 60000;
 const STORE_KEY = "m26_fs_v5_0";
@@ -544,6 +546,7 @@ let data = { calc: 0, func: 0, geom: 0, bonus: 0, spSkip: 0, users: {}, online: 
 let ended = false;
 let timerId = null;
 let hbId = null;
+let pollId = null;
 let cloudEnabled = false;
 let fsBridge = null;
 let spViewOpen = false;
@@ -598,6 +601,7 @@ function syncBlockOverlay() {
     closeGenAll();
     if (timerId) { clearInterval(timerId); timerId = null; }
     if (hbId) { clearInterval(hbId); hbId = null; }
+    if (pollId) { clearInterval(pollId); pollId = null; }
   } else {
     blkScreen.classList.remove("open");
     if (mainBox) mainBox.style.display = "block";
@@ -689,22 +693,36 @@ function pushFirestoreMerge(payload) {
   } catch (e) {}
 }
 
-function startFirestoreListener() {
-  if (!fsBridge) return;
-  cloudEnabled = true;
-  updateSyncStatus("");
+function pollFirestoreOnce() {
+  if (!cloudEnabled || !fsBridge) return;
+  try {
+    const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
+    fsBridge.getDoc(dRef).then(function(snap) {
+      if (snap.exists()) {
+        applyRemoteDoc(snap.data());
+      } else if (me && !isBlockedKey(sanitizeKey(me))) {
+        heartbeat();
+      }
+    }).catch(function() {
+      updateSyncStatus("Firestore読み取りエラー（ルールや接続を確認してください）");
+    });
+  } catch (e) {}
+}
 
-  const dRef = fsBridge.doc(fsBridge.db, "math2026", DOC_ID);
-  fsBridge.onSnapshot(dRef, function(snap) {
-    if (snap.exists()) {
-      applyRemoteDoc(snap.data());
-    } else if (me) {
-      heartbeat();
+function startSyncPolling() {
+  if (pollId) clearInterval(pollId);
+  pollFirestoreOnce();
+  pollId = setInterval(function() {
+    if (!document.hidden) {
+      pollFirestoreOnce();
     }
-  }, function() {
-    updateSyncStatus("Firestore読み取りエラー（ルールや接続を確認してください）");
-  });
+  }, SYNC_INTERVAL_MS);
+}
 
+function startFirestorePolling() {
+  cloudEnabled = true;
+  updateSyncStatus("同期：5分おき ／ 生存者確認：1時間おき");
+  startSyncPolling();
   if (me && !isBlockedKey(sanitizeKey(me))) heartbeat();
 }
 
@@ -720,17 +738,17 @@ function initFirestore() {
 
   const loaderCode =
     "import { initializeApp } from '" + appUrl + "';" +
-    "import { getFirestore, doc, setDoc, onSnapshot, runTransaction } from '" + fsUrl + "';" +
+    "import { getFirestore, doc, setDoc, getDoc, runTransaction } from '" + fsUrl + "';" +
     "const cfg = " + JSON.stringify(FB_CONFIG) + ";" +
     "const app = initializeApp(cfg);" +
     "const db = getFirestore(app);" +
-    "window.__fsBridge = { db: db, doc: doc, setDoc: setDoc, onSnapshot: onSnapshot, runTransaction: runTransaction };" +
+    "window.__fsBridge = { db: db, doc: doc, setDoc: setDoc, getDoc: getDoc, runTransaction: runTransaction };" +
     "window.dispatchEvent(new Event('fs-ready'));";
 
   window.addEventListener("fs-ready", function() {
     if (!window.__fsBridge) return;
     fsBridge = window.__fsBridge;
-    startFirestoreListener();
+    startFirestorePolling();
   });
 
   const sc = document.createElement("script");
@@ -1912,9 +1930,11 @@ function startLoops() {
   if (me && isBlockedKey(sanitizeKey(me))) return;
   timerId = setInterval(tick, 1000);
   hbId = setInterval(function() {
-    heartbeat();
-    renderOnline();
-  }, 20000);
+    if (!document.hidden) {
+      heartbeat();
+      renderOnline();
+    }
+  }, HEARTBEAT_INTERVAL_MS);
 }
 
 function enterApp() {
@@ -1925,6 +1945,7 @@ function enterApp() {
   renderOnline();
   renderSpecial(true);
   startLoops();
+  if (cloudEnabled) startSyncPolling();
 }
 
 $("btn-in").addEventListener("click", function() {
@@ -1987,11 +2008,11 @@ function onResume() {
   loadLocal();
   if (syncBlockOverlay()) return;
   if (me) {
-    heartbeat();
     tick();
     renderOnline();
     renderSpecial(true);
     startLoops();
+    if (cloudEnabled) pollFirestoreOnce();
   }
 }
 document.addEventListener("visibilitychange", function() {
